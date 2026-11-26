@@ -7,7 +7,6 @@ export default function Credibility() {
   return (
     <Section
       id="about"
-      index="04"
       eyebrow="About"
       title="Who you'll be working with"
       intro={`I'm ${profile.name}, an AI automation and backend engineer based in ${profile.location}. I currently build product and automation at Solve Education! and backend systems at Studyo.io.`}
@@ -51,7 +50,7 @@ export default function Credibility() {
                   <p className="text-fg">
                     {e.title}, {e.company}
                   </p>
-                  <p className="font-mono text-xs text-subtle">{e.date}</p>
+                  <p className="type-small tabular-nums text-subtle">{e.date}</p>
                   <p className="type-small text-muted">{e.notes}</p>
                 </li>
               ))}

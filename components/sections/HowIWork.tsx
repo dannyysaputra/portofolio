@@ -6,7 +6,6 @@ export default function HowIWork() {
   return (
     <Section
       id="process"
-      index="03"
       eyebrow="Process"
       title="How we work together"
       intro="A simple, predictable process. You always know what is being built, what it costs, and what comes next."
@@ -19,7 +18,7 @@ export default function HowIWork() {
               i > 0 ? "lg:border-l lg:border-line lg:pl-6" : ""
             } ${i % 2 === 1 ? "sm:border-l sm:border-line sm:pl-6" : ""}`}
           >
-            <span className="font-mono text-sm text-subtle">{String(i + 1).padStart(2, "0")}</span>
+            <span className="type-small font-semibold text-subtle">Step {i + 1}</span>
             <h3 className="type-heading">{step.title}</h3>
             <p className="type-small text-muted">{step.body}</p>
           </li>

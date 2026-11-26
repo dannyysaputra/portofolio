@@ -4,7 +4,7 @@ The single source of truth for visual decisions. Tokens live in `app/globals.css
 
 ## Direction
 
-A dark, editorial page for a serious engineer. Calm, warm off-black surfaces, bone-white type, and one signal-orange accent that marks only two things: **actions** and **results**. Serif headlines give it a human, premium voice; mono labels carry the technical texture.
+A dark, editorial page for a serious engineer. Calm, warm off-black surfaces, bone-white type, and one signal-orange accent that marks only two things: **actions** and **results**. One confident sans, Plus Jakarta Sans, carries the voice through weight contrast alone: heavy headlines, calm body, plain sentence-case labels.
 
 ## Tokens
 
@@ -19,7 +19,7 @@ A dark, editorial page for a serious engineer. Calm, warm off-black surfaces, bo
 | `line-strong` | `#4a453d` | Secondary button border | decorative |
 | `fg` | `#ece6da` | Primary text (bone) | 15.6 : 1 |
 | `muted` | `#a59e91` | Body copy, secondary text | 7.3 : 1 |
-| `subtle` | `#8a8378` | Mono labels, metadata | 5.2 : 1 |
+| `subtle` | `#8a8378` | Labels, metadata | 5.2 : 1 |
 | `accent` | `#ff5b1f` | CTAs and result numbers **only** | 6.3 : 1 |
 | `accent-hover` | `#ff7240` | Primary button hover only | — |
 | `accent-fg` | `#0e0d0b` | Text on accent backgrounds | 6.3 : 1 |
@@ -30,15 +30,24 @@ All text pairs pass WCAG AA (>= 4.5 : 1), including on `surface`. No other hues.
 
 | Role | Font | Size | Notes |
 |---|---|---|---|
-| Display (h1) | Instrument Serif 400 | `clamp(2.75rem, 7vw, 5.75rem)` / 1.0 | One per page |
-| Section title (h2) | Instrument Serif 400 | `clamp(2.25rem, 4.6vw, 3.5rem)` / 1.05 | One per section |
-| Heading (h3) | Geist 500 | 1.25rem / 1.3 | |
-| Body | Geist 400 | 1.0625rem / 1.65 | Max 65ch |
-| Small | Geist 400 | 0.875rem / 1.55 | |
-| Label | Geist Mono 500 | 0.75rem, uppercase, tracking 0.08em | Eyebrows, field labels |
-| Number | Geist Mono 500 | `clamp(2.25rem, 4vw, 3rem)` | Result numbers in `accent` |
+| Display (h1) | Plus Jakarta Sans 800 | `clamp(2.5rem, 6.2vw, 4.75rem)` / 1.04, tracking -0.015em, word-spacing 0.04em | One per page |
+| Section title (h2) | Plus Jakarta Sans 700 | `clamp(1.875rem, 3.8vw, 2.875rem)` / 1.1, tracking -0.018em | One per section |
+| Heading (h3) | Plus Jakarta Sans 700 | 1.25rem / 1.3 | |
+| Body | Plus Jakarta Sans 400 | 1.0625rem / 1.65 | Max 65ch |
+| Small | Plus Jakarta Sans 400 | 0.875rem / 1.55 | |
+| Label | Plus Jakarta Sans 600 | 0.875rem, sentence case, normal tracking | Eyebrows, field labels |
+| Number | Plus Jakarta Sans 800 | `clamp(2.25rem, 4vw, 3rem)`, tabular figures | Result numbers in `accent` |
 
-Fonts load through `next/font/google` with `display: swap` and CSS variables `--font-serif`, `--font-sans`, `--font-mono`.
+One family, loaded through `next/font/google` (`display: swap`, variable `--font-jakarta`, weights 400-800). No serif, no monospace.
+
+**Why Plus Jakarta Sans** (anti-slop R-06: a typeface chosen for a reason, written down):
+- Brand fit: designed in Indonesia by Tokotype for Jakarta's city identity, a real link to a Bandung-based engineer selling to local and international businesses.
+- Audience: open, friendly letterforms read easily for non-technical business owners, matching the plain-language copy rule.
+- Distinct from the AI default roster (Inter, Geist, Space Grotesk; Geist Mono, JetBrains Mono, Fira Code) and from the serif-display-on-dark look.
+
+**Type rules**
+- No uppercase labels with wide letter-spacing, no monospace used as a "technical" costume (anti-slop R-06).
+- Hierarchy comes from weight and size, not from switching families.
 
 ### Space and layout
 
@@ -57,11 +66,11 @@ Fonts load through `next/font/google` with `display: swap` and CSS variables `--
 
 | Component | Contract |
 |---|---|
-| `Section` | `id`, `index` ("01"), `eyebrow`, `title`, optional `intro`, children. Renders the hairline, the mono eyebrow, one `h2`. |
+| `Section` | `id`, `eyebrow`, `title`, optional `intro`, children. Renders the hairline, the sentence-case eyebrow, one `h2`. |
 | `Button` | `variant: primary \| secondary \| ghost`, `href`, `external`. Primary = accent background + `accent-fg` text. Min height 44px. |
 | `Card` | Surface block with `line` border, 10px radius, 24-32px padding. Content-agnostic. |
-| `Stat` | `value`, `label`, `context`. Value in mono accent, label in `fg`, context in mono `subtle`. |
-| `Tag` | Small mono label with `line` border; for stacks and categories. |
+| `Stat` | `value`, `label`, `context`. Label is the `dt` (read first); value shown on top in heavy accent tabular figures; context in `subtle`. |
+| `Tag` | Small sentence-case label with `line` border; for stacks and categories. |
 
 Rule: sections compose these; no one-off colors, radii, or font declarations inside sections.
 

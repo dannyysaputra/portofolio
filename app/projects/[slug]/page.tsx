@@ -88,15 +88,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       </div>
 
       <div className="mt-16">
-        <Block id="problem" label="01 / Problem" title="The problem">
+        <Block id="problem" label="Problem" title="The problem">
           <p className="measure text-muted">{project.problem}</p>
         </Block>
 
-        <Block id="solution" label="02 / Solution" title="What I built">
+        <Block id="solution" label="Solution" title="What I built">
           <p className="measure text-muted">{project.solution}</p>
         </Block>
 
-        <Block id="result" label="03 / Result" title="The result">
+        <Block id="result" label="Result" title="The result">
           <ul className="measure flex flex-col gap-3">
             {project.results.map((r) => (
               <li key={r} className="border-l-2 border-line-strong pl-4 text-fg">

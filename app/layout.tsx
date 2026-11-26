@@ -1,25 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import PageContainer from "@/components/layout/PageContainer";
 import ClickTracker from "@/components/analytics/ClickTracker";
 import { profile } from "@/data/profile";
 
-const serif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
-
-const sans = Geist({
-  variable: "--font-geist",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const mono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Plus Jakarta Sans: designed in Indonesia by Tokotype for Jakarta's city identity.
+// Chosen for brand fit (a Bandung-based engineer), warmth, and readability for
+// non-technical readers. See DESIGN.md > Type.
+const sans = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
   display: "swap",
 });
@@ -77,7 +67,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={sans.variable}>
       <body>
         <script
           type="application/ld+json"

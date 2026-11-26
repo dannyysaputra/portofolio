@@ -11,7 +11,7 @@ export default function Footer() {
     <footer className="border-t border-line py-12">
       <div className="container-page flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-2">
-          <p className="font-serif text-2xl leading-none">{profile.name}</p>
+          <p className="text-lg font-bold tracking-tight">{profile.name}</p>
           <p className="type-small text-muted">
             {profile.availability}. Based in {profile.location}.
           </p>

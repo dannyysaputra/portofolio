@@ -4,7 +4,7 @@ import Section from "@/components/ui/Section";
 
 export default function Faq() {
   return (
-    <Section id="faq" index="05" eyebrow="FAQ" title="Questions clients ask">
+    <Section id="faq" eyebrow="FAQ" title="Questions clients ask">
       <div className="grid md:grid-cols-12 md:gap-8">
         <div className="border-b border-line md:col-span-9 md:col-start-4">
           {faqs.map((faq) => (

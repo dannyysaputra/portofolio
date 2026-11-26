@@ -13,7 +13,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-bg">
       <div className="container-page flex h-16 items-center justify-between gap-6">
-        <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl leading-none">
+        <Link href="/" className="inline-flex min-h-11 items-center text-lg font-bold tracking-tight">
           Danny Saputra
         </Link>
         <div className="flex items-center gap-8">

@@ -7,7 +7,6 @@ export default function CaseStudies() {
   return (
     <Section
       id="work"
-      index="02"
       eyebrow="Case studies"
       title="Results, not just code"
       intro="Each project in three parts: the problem, what I built, and what changed. The technical details are there if you want them."

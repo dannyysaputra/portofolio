@@ -36,7 +36,7 @@ export default function ProjectCard({ project }: { project: Project }) {
               {project.title}
             </Link>
           </h3>
-          <p className="font-mono text-lg text-accent">{project.resultHeadline}</p>
+          <p className="text-lg font-bold tracking-tight text-accent">{project.resultHeadline}</p>
         </div>
         <dl className="flex flex-col gap-3">
           {rows.map((row) => (

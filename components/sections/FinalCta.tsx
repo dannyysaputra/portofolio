@@ -9,7 +9,7 @@ export default function FinalCta() {
     <section id="contact" aria-labelledby="contact-title" className="scroll-mt-20 border-t border-line py-18 md:py-28">
       <div className="container-page grid gap-10 md:grid-cols-12 md:gap-8">
         <p className="type-label text-subtle md:col-span-3 md:pt-3">
-          <span className="text-fg">06</span> / Contact
+          Contact
         </p>
         <div className="flex flex-col gap-8 md:col-span-9">
           <h2 id="contact-title" className="type-display measure">

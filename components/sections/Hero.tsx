@@ -10,7 +10,7 @@ export default function Hero() {
       <div className="container-page grid items-center gap-12 md:grid-cols-12 md:gap-8">
         <div className="flex flex-col gap-7 md:col-span-7">
           <p className="type-label text-subtle">
-            {profile.name} <span aria-hidden="true">/</span> {profile.role}
+            {profile.name}, {profile.role}
           </p>
           <h1 id="hero-title" className="type-display">
             {profile.headline}
