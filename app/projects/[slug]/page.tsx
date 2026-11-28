@@ -70,6 +70,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const t = project.technical;
 
   return (
+    // The landmark lives here until the story shell lands (Task 19).
+    <main id="main">
     <article className="container-page pb-24">
       <ProjectHero project={project} />
 
@@ -158,5 +160,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </section>
       </div>
     </article>
+    </main>
   );
 }

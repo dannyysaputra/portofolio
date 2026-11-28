@@ -2,6 +2,8 @@ export const profile = {
   name: "Danny Suggi Saputra",
   displayName: "Danny",
   role: "Product Engineer",
+  /** The line under the name in the side menu. */
+  tagline: "Product engineer, Bandung",
   email: "dannysaputra3003@gmail.com",
   github: "https://github.com/dannyysaputra",
   linkedin: "https://linkedin.com/in/dannyysaputra",

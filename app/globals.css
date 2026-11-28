@@ -158,6 +158,141 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /*
+   * Page shell (components/shell). Side menu beside the content above 900px,
+   * bottom bar at 900px and below.
+   */
+  .shell {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-block: 28px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .shell-main {
+    display: flex;
+    flex-direction: column;
+    gap: 88px;
+    min-width: 0;
+  }
+  .shell-main > section {
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 20px;
+  }
+
+  .rail {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .rail nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-inline: -12px;
+  }
+  .rail nav a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 12px;
+    border-radius: var(--radius-tile);
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+  .rail nav a:hover {
+    color: var(--color-fg);
+  }
+  .rail nav a[aria-current="true"] {
+    color: var(--color-fg);
+    background: var(--color-surface);
+  }
+  .rail-count {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .rail nav a[aria-current="true"] .rail-count {
+    color: var(--color-accent);
+  }
+
+  .dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: none;
+    gap: 2px;
+    padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px))
+      max(8px, env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--color-line);
+    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    backdrop-filter: blur(10px);
+  }
+  .dock a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 2px;
+    border-radius: var(--radius-tile);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .dock a[aria-current="true"] {
+    color: var(--color-accent-fg);
+    background: var(--color-accent);
+  }
+
+  @media (max-width: 900px) {
+    .shell {
+      grid-template-columns: minmax(0, 1fr);
+      padding-bottom: 104px;
+    }
+    .shell-main {
+      gap: 64px;
+    }
+    .rail {
+      display: none;
+    }
+    .dock {
+      display: flex;
+    }
+  }
+
+  /* Reading progress: fills left to right on a scroll timeline, empty without one. */
+  .progress-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 30;
+    height: 3px;
+    background: var(--color-accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress-bar {
+      animation: progress-fill linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
   .measure {
     max-width: 65ch;
   }
@@ -186,6 +321,15 @@
   }
 }
 
+@keyframes progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @keyframes depth-in {
   from {
     opacity: 0;
@@ -198,6 +342,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Menu links glide to their section; under reduced motion they jump. */
+  html {
+    scroll-behavior: smooth;
+  }
+
   @supports (animation-timeline: view()) {
     [data-reveal] {
       animation: reveal-up linear both;

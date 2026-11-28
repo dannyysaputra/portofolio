@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import PageContainer from "@/components/layout/PageContainer";
+import ProgressBar from "@/components/shell/ProgressBar";
 import ClickTracker from "@/components/analytics/ClickTracker";
 import { profile } from "@/data/profile";
+import { skipLinkLabel } from "@/data/sections";
 
 // Plus Jakarta Sans: designed in Indonesia by Tokotype for Jakarta's city identity.
 // Chosen for brand fit (a Bandung-based engineer), warmth, and readability for
@@ -73,13 +74,20 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${display.variable}`}>
       <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <PageContainer>{children}</PageContainer>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[var(--radius-control)] focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg"
+        >
+          {skipLinkLabel}
+        </a>
+        <ProgressBar />
+        {children}
         <ClickTracker />
       </body>
     </html>
