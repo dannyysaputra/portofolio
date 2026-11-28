@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import PageContainer from "@/components/layout/PageContainer";
 import ClickTracker from "@/components/analytics/ClickTracker";
@@ -10,6 +10,14 @@ import { profile } from "@/data/profile";
 // non-technical readers. See DESIGN.md > Type.
 const sans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Bricolage Grotesque: the display face for headings and result numbers.
+// See DESIGN.md > Type.
+const display = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
   display: "swap",
 });
@@ -41,7 +49,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0e0d0b",
+  themeColor: "#0f1a2e",
   colorScheme: "dark",
 };
 
@@ -67,7 +75,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={sans.variable}>
+    <html lang="en" className={`${sans.variable} ${display.variable}`}>
       <body>
         <script
           type="application/ld+json"

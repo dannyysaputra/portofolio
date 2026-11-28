@@ -51,7 +51,7 @@ export default function ProjectHero({ project }: { project: Project }) {
             key={f.label}
             className="flex flex-col gap-1 bg-bg py-5 pl-4 pr-4 odd:pl-0 md:odd:pl-4 md:first:pl-0"
           >
-            <dt className="type-label text-subtle">{f.label}</dt>
+            <dt className="type-label text-muted">{f.label}</dt>
             <dd className="text-fg">{f.value}</dd>
           </div>
         ))}

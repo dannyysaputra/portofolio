@@ -1,100 +1,126 @@
-# DESIGN — Danny Suggi Saputra, sales page
+# DESIGN - Danny Suggi Saputra, playable portfolio
 
 The single source of truth for visual decisions. Tokens live in `app/globals.css` (`@theme`), shared components in `components/ui/`. If a style is not expressible with these tokens and components, change this file first.
 
 ## Direction
 
-A dark, editorial page for a serious engineer. Calm, warm off-black surfaces, bone-white type, and one signal-orange accent that marks only two things: **actions** and **results**. One confident sans, Plus Jakarta Sans, carries the voice through weight contrast alone: heavy headlines, calm body, plain sentence-case labels.
+A portfolio you can operate, not a sales page. Deep indigo ground, ivory type and one brass accent. Each section has a centrepiece the visitor can try: a demo, a timeline, a skill explorer. Two typefaces: Bricolage Grotesque for headings and result numbers, Plus Jakarta Sans for everything else. Controls are pills; small labels are uppercase.
+
+This look was approved as a working prototype (`docs/superpowers/specs/2026-11-28-playable-portfolio-prototype.html`). It replaces the earlier one-typeface, sentence-case-label rule (plan confirmation C0). Switching back is two edits: `--font-display` and `.type-label`.
 
 ## Tokens
 
 ### Color (dark only)
 
-| Token | Value | Use | Contrast on `bg` |
-|---|---|---|---|
-| `bg` | `#0e0d0b` | Page background | — |
-| `surface` | `#171512` | Raised blocks (cards, details) | — |
-| `surface-2` | `#1f1d19` | Hover / pressed surface | — |
-| `line` | `#2e2b26` | Hairlines, dividers, card borders | decorative |
-| `line-strong` | `#4a453d` | Secondary button border | decorative |
-| `fg` | `#ece6da` | Primary text (bone) | 15.6 : 1 |
-| `muted` | `#a59e91` | Body copy, secondary text | 7.3 : 1 |
-| `subtle` | `#8a8378` | Labels, metadata | 5.2 : 1 |
-| `accent` | `#ff5b1f` | CTAs and result numbers **only** | 6.3 : 1 |
-| `accent-hover` | `#ff7240` | Primary button hover only | — |
-| `accent-fg` | `#0e0d0b` | Text on accent backgrounds | 6.3 : 1 |
+Contrast is the WCAG 2.x ratio, computed from the hex values. AA for normal text needs 4.5 : 1.
 
-All text pairs pass WCAG AA (>= 4.5 : 1), including on `surface`. No other hues. No gradients.
+| Token | Value | Use | On `bg` | On `surface` |
+|---|---|---|---|---|
+| `bg` | `#0f1a2e` | Page ground (indigo) | - | - |
+| `surface` | `#16243f` | Raised blocks: cards, panels | - | - |
+| `surface-2` | `#1d2f52` | Hover, pressed and selected surface | - | - |
+| `line` | `#2c3d61` | Hairlines, card and control borders | decorative | decorative |
+| `line-strong` | `#33456d` | Device bezels, stronger borders | decorative | decorative |
+| `fg` | `#f1ead9` | Primary text (ivory) | 14.50 : 1 | 12.89 : 1 |
+| `muted` | `#a3b3cf` | Secondary text, labels, metadata | 8.20 : 1 | 7.29 : 1 |
+| `accent` | `#d9a441` | Brass: actions, result numbers, active states | 7.73 : 1 | 6.87 : 1 |
+| `accent-hover` | `#e3b253` | Primary button hover only | - | - |
+| `accent-fg` | `#1b1405` | Text on `accent` backgrounds | 8.13 : 1 on `accent` | 9.37 : 1 on `accent-hover` |
+| `ok` | `#7bd6a0` | Green: finished or found states only | 9.91 : 1 | 8.81 : 1 |
+| `ok-fg` | `#06240f` | Text on `ok` backgrounds | 9.45 : 1 on `ok` | - |
+| `device` | `#0a1220` | Device frame glass in demos | - | - |
+| `screen` | `#101b31` | Device screen ground in demos | - | - |
+
+The four text colours also pass on the other grounds they can sit on:
+
+| Text | On `surface-2` | On `device` | On `screen` |
+|---|---|---|---|
+| `fg` | 11.08 : 1 | 15.63 : 1 | 14.32 : 1 |
+| `muted` | 6.27 : 1 | 8.84 : 1 | 8.10 : 1 |
+| `accent` | 5.91 : 1 | 8.33 : 1 | 7.63 : 1 |
+| `ok` | 7.57 : 1 | 10.68 : 1 | 9.78 : 1 |
+
+Every text pair passes WCAG AA (lowest is `accent` on `surface-2`, 5.91 : 1). `line` (1.61 : 1 on `bg`) and `line-strong` (1.83 : 1) are decorative: a border is never the only sign of a control or a state. There is no `subtle` token any more; use `muted`.
 
 ### Type
 
-| Role | Font | Size | Notes |
-|---|---|---|---|
-| Display (h1) | Plus Jakarta Sans 800 | `clamp(2.5rem, 6.2vw, 4.75rem)` / 1.04, tracking -0.015em, word-spacing 0.04em | One per page |
-| Section title (h2) | Plus Jakarta Sans 700 | `clamp(1.875rem, 3.8vw, 2.875rem)` / 1.1, tracking -0.018em | One per section |
-| Heading (h3) | Plus Jakarta Sans 700 | 1.25rem / 1.3 | |
-| Body | Plus Jakarta Sans 400 | 1.0625rem / 1.65 | Max 65ch |
-| Small | Plus Jakarta Sans 400 | 0.875rem / 1.55 | |
-| Label | Plus Jakarta Sans 600 | 0.875rem, sentence case, normal tracking | Eyebrows, field labels |
-| Number | Plus Jakarta Sans 800 | `clamp(2.25rem, 4vw, 3rem)`, tabular figures | Result numbers in `accent` |
+| Role | Class | Font | Size and line height | Notes |
+|---|---|---|---|---|
+| Display (h1) | `.type-display` | Bricolage Grotesque 800 | `clamp(2.25rem, 5.2vw, 4rem)` / 1.02, tracking -0.02em | One per page |
+| Section title (h2) | `.type-title` | Bricolage Grotesque 800 | `clamp(1.875rem, 4vw, 2.875rem)` / 1.05, tracking -0.02em | One per section |
+| Heading (h3) | `.type-heading` | Bricolage Grotesque 700 | 1.3125rem / 1.2 | |
+| Number | `.type-number` | Bricolage Grotesque 800 | `clamp(2.25rem, 4vw, 3rem)` / 1, tabular figures | Result numbers, in `accent` |
+| Body | (default) | Plus Jakarta Sans 400 | 1.0625rem / 1.65 | Max 65ch (`.measure`) |
+| Small | `.type-small` | Plus Jakarta Sans 400 | 0.875rem / 1.55 | |
+| Label | `.type-label` | Plus Jakarta Sans 700 | 0.72rem / 1.4, uppercase, tracking 0.09em | Tags, field labels, the "Try it" pill |
 
-One family, loaded through `next/font/google` (`display: swap`, variable `--font-jakarta`, weights 400-800). No serif, no monospace.
+Both families load through `next/font/google` with `display: swap`: `--font-jakarta` (body, `--font-sans`) and `--font-bricolage` (display). `--font-display` falls back to the body face, then the system face. `h1`, `h2` and `h3` use the display face even without a type class.
 
-**Why Plus Jakarta Sans** (anti-slop R-06: a typeface chosen for a reason, written down):
-- Brand fit: designed in Indonesia by Tokotype for Jakarta's city identity, a real link to a Bandung-based engineer selling to local and international businesses.
-- Audience: open, friendly letterforms read easily for non-technical business owners, matching the plain-language copy rule.
-- Distinct from the AI default roster (Inter, Geist, Space Grotesk; Geist Mono, JetBrains Mono, Fira Code) and from the serif-display-on-dark look.
+**Why these two**
+- Plus Jakarta Sans: designed in Indonesia by Tokotype for Jakarta's city identity, a real link to a Bandung-based engineer. Open letterforms that read easily for non-technical readers.
+- Bricolage Grotesque: a heavy, slightly irregular grotesque that gives headings and result numbers a voice of their own without a serif or a monospace costume.
 
 **Type rules**
-- No uppercase labels with wide letter-spacing, no monospace used as a "technical" costume (anti-slop R-06).
-- Hierarchy comes from weight and size, not from switching families.
+- The display face is for headings and numbers only. Never for body copy, labels or controls.
+- Uppercase is for `.type-label` only, and only for short labels (a few words). Never for sentences.
+- No monospace as decoration. Monospace appears only where a demo shows real code or data output.
 
 ### Space and layout
 
 - 4px base. Common steps: 8, 12, 16, 24, 32, 48, 64, 96, 128.
 - Container: max 72rem, side gutter 1.25rem (mobile) / 2rem (>= 768px).
-- Section rhythm: `padding-block` 4.5rem mobile, 7rem desktop. Sections are separated by a `line` hairline, never by background color changes.
-- 12-column grid on desktop. Section headers sit in the left columns; content starts beside or below them. Layout is **left-aligned**; nothing is centered except the poster art.
-- Line length: body text max `65ch`.
+- Layout is left-aligned. Line length: body text max `65ch`, section intros max `60ch`.
+- No horizontal page scroll at 390, 768, 1180 and 1440 wide.
 
 ### Shape and depth
 
-- Radius: 2px for tags, 6px for buttons, 10px for cards and media.
-- No shadows, no blur, no glass. Depth comes from `surface` steps and hairlines.
+| Token | Value | Use |
+|---|---|---|
+| `--radius-tag` | 999px | Tags, the "Try it" pill |
+| `--radius-control` | 999px | Buttons, tabs, chips |
+| `--radius-tile` | 14px | Small tiles inside a card, inputs, list rows |
+| `--radius-card` | 20px | Cards, panels, media |
+
+- Depth comes from the `surface` steps and `line` hairlines.
+- Gradients and shadows are allowed in four places only: the page glow (one soft brass radial light at the top right of `body`), device frames in demos, the story poster, and the story teaser. Nowhere else.
+- No glass, no backdrop blur.
 
 ## Components (`components/ui/`)
 
 | Component | Contract |
 |---|---|
-| `Section` | `id`, `eyebrow`, `title`, optional `intro`, children. Renders the hairline, the sentence-case eyebrow, one `h2`. |
-| `Button` | `variant: primary \| secondary \| ghost`, `href`, `external`. Primary = accent background + `accent-fg` text. Min height 44px. |
-| `Card` | Surface block with `line` border, 10px radius, 24-32px padding. Content-agnostic. |
-| `Stat` | `value`, `label`, `context`. Label is the `dt` (read first); value shown on top in heavy accent tabular figures; context in `subtle`. |
-| `Tag` | Small sentence-case label with `line` border; for stacks and categories. |
+| `SectionHead` | `id`, `title`, optional `sub`, optional `tryHint`. Renders the one `h2` of a section with `id="<id>-title"`, the intro line in `muted`, and a `TryHint` when given. |
+| `TryHint` | `children`. The brass "Try it" pill plus one line saying what the visitor can operate. |
+| `Button` | `variant: primary \| secondary \| ghost`, `href`, `external`. Pill. Primary = `accent` background + `accent-fg` text. Min height 44px. |
+| `Card` | Surface block with `line` border, 20px radius, 24-32px padding. Content-agnostic. |
+| `Tag` | Small uppercase pill label with `line` border, in `muted`; for stacks and categories. |
+| `Tilt` | Pointer tilt wrapper (mouse only). Transform only. |
+| `CopyEmailButton` | Copies the email address and confirms it. |
 
-Rule: sections compose these; no one-off colors, radii, or font declarations inside sections.
+Rule: sections compose these; no one-off colours, radii or font declarations inside sections.
 
 ## Rules
 
-- **Do not:** purple/blue gradients, glassmorphism, three identical icon cards, emoji as icons, centered-everything layouts, decorative blobs, drop shadows.
-- **Accent budget:** orange appears only on primary buttons, result numbers/headlines, focus rings, and the 3D pulses. Never on body text, borders, or decoration.
+- **Accent budget:** brass is for actions (primary buttons, links), result numbers and active states (current tab, current step, focus ring, the "Try it" pill). Never for body text or decoration.
+- **Green budget:** `ok` appears only when something is finished or found (a completed step, a matched item, the "now" badge). Never as a second accent.
+- **Do not:** purple or blue gradients, glassmorphism, three identical icon cards, emoji as icons, centred-everything layouts, decorative blobs.
 - One clear headline per section. Whitespace beats more content.
-- Icons (lucide) are functional only (arrows, external link, chat), always `aria-hidden` next to a text label.
+- Icons (lucide) are functional only (arrows, external link), always `aria-hidden` next to a text label.
+- Every demo shows its simulation line.
 
 ## Accessibility
 
-- WCAG AA contrast for all text (see table).
+- WCAG AA contrast for all text (see the tables above).
 - Visible focus: 2px `accent` outline, 3px offset, on every interactive element (`:focus-visible`).
 - Semantic headings: one `h1` per page, one `h2` per section, `h3` inside.
 - All images through `next/image` with meaningful `alt`; decorative art is `aria-hidden`.
-- Tap targets >= 44 x 44px.
-- Motion respects `prefers-reduced-motion`.
+- Tap targets >= 44 x 44px on touch. Every control works from the keyboard.
+- Names, roles, dates, notes, skills, awards, contact and every story are in the server HTML. A `<noscript>` list links every project story.
 
 ## Motion and 3D
 
-- **Hero scene** (`components/hero/`): scattered blocks assemble into a pipeline (input queue, lead node, worker nodes) as the scene scrolls from 55% to 30% of the viewport height. Accent appears only on the pulses. Idle: slow drift plus pointer parallax (desktop only).
-- Loading: the static poster (`HeroPoster`) is server-rendered; the scene chunk loads after `window.load` plus the visitor's first interaction (pointer, touch, scroll, key) and idle time, then cross-fades in. Headline and CTAs are HTML, never in the canvas.
-- Fallbacks: reduced motion, no WebGL, `saveData`, <= 2 CPU cores or <= 2 GB device memory show the poster only. Small or touch screens get the lite scene (fewer blocks, no parallax).
-- Rendering pauses when the canvas is offscreen or the tab is hidden. DPR capped at 1.5. Instanced meshes, no post-processing.
-- Budget: 3D chunk < ~200 kB gzipped, homepage only. Only the three.js classes in use are registered (`extend`), not the whole namespace.
-- CSS-only touches: pointer tilt on case study cards (mouse only, max 4 deg), depth reveal on stat numbers, scroll reveals on sections (`animation-timeline: view()`, shown immediately where unsupported). All transform/opacity only, all off under reduced motion.
+- **Scroll motion** is CSS only: scroll-driven animations (`animation-timeline: view()`) on `[data-reveal]` elements, plus the reading progress bar. Where scroll-driven animations are not supported, content is shown at once. Transform and opacity only.
+- **3D backdrop** is plain three.js (no React renderer). Its chunk loads after `window.load`, the visitor's first interaction and idle time. It never loads under reduced motion, save-data, 2 or fewer CPU cores, 2 GB or less device memory, or missing WebGL (`lib/can-render-3d.ts`, `lib/use-deferred-load.ts`).
+- **3D never covers content.** After About it docks under the side menu. It hides when the menu has under 190px free, and when there is no menu (phones).
+- **Reduced motion** (`prefers-reduced-motion: reduce`): no autonomous animation, no 3D, no tilt, and every timed demo sequence completes instantly.
+- Pointer tilt (`Tilt`) is mouse only and transform only.

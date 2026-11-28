@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 function Block({ id, label, title, children }: { id: string; label: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="grid gap-4 border-t border-line py-12 md:grid-cols-12 md:gap-8">
-      <p className="type-label text-subtle md:col-span-3 md:pt-2">{label}</p>
+      <p className="type-label text-muted md:col-span-3 md:pt-2">{label}</p>
       <div className="flex flex-col gap-4 md:col-span-9">
         <h2 id={id} className="type-title">
           {title}
@@ -52,7 +52,7 @@ function TechList({ title, items }: { title: string; items?: string[] }) {
   if (!items || items.length === 0) return null;
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="type-label text-subtle">{title}</h3>
+      <h3 className="type-label text-muted">{title}</h3>
       <ul className="flex flex-col gap-2">
         {items.map((item) => (
           <li key={item} className="type-small border-l border-line-strong pl-3 text-muted">
@@ -112,13 +112,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-6 text-lg">
                 Technical details
                 <Plus
-                  className="h-5 w-5 shrink-0 text-subtle transition-transform duration-200 group-open:rotate-45"
+                  className="h-5 w-5 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45"
                   aria-hidden="true"
                 />
               </summary>
               <div className="mt-8 flex flex-col gap-8">
                 <div className="flex flex-col gap-3">
-                  <h3 className="type-label text-subtle">Stack</h3>
+                  <h3 className="type-label text-muted">Stack</h3>
                   <ul className="flex flex-wrap gap-2">
                     {t.stack.map((s) => (
                       <li key={s}>
@@ -128,14 +128,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   </ul>
                 </div>
                 <div className="flex flex-col gap-3">
-                  <h3 className="type-label text-subtle">How it&apos;s built</h3>
+                  <h3 className="type-label text-muted">How it&apos;s built</h3>
                   <p className="measure type-small text-muted">{t.howItsBuilt}</p>
                 </div>
                 <TechList title="Key decisions" items={t.decisions} />
                 <TechList title="Trade-offs" items={t.tradeOffs} />
                 {t.lessons && (
                   <div className="flex flex-col gap-3">
-                    <h3 className="type-label text-subtle">Lesson learned</h3>
+                    <h3 className="type-label text-muted">Lesson learned</h3>
                     <p className="measure type-small text-muted">{t.lessons}</p>
                   </div>
                 )}
@@ -146,7 +146,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </div>
 
         <section aria-labelledby="cta" className="grid gap-6 border-t border-line pt-12 md:grid-cols-12 md:gap-8">
-          <p className="type-label text-subtle md:col-span-3 md:pt-2">Next step</p>
+          <p className="type-label text-muted md:col-span-3 md:pt-2">Next step</p>
           <div className="flex flex-col gap-6 md:col-span-9">
             <h2 id="cta" className="type-title">
               Need something like this?
