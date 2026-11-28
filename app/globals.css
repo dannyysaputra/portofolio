@@ -896,6 +896,12 @@
     .gantt-axis > div:first-child {
       display: none;
     }
+    .job-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-top: 0;
+    }
     /* One column: the proof stays where the markup has it, under the picked skill's group. */
     .skills {
       grid-template-columns: minmax(0, 1fr);

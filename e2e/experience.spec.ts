@@ -179,6 +179,16 @@ test("on a phone the slider and the project link are thumb-sized", async ({ brow
   await context.close();
 });
 
+test("at phone width the project link is thumb-sized whatever the pointer says", async ({ page }) => {
+  // No touch emulation: a narrow screen alone is enough, as for every other control on the page.
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto("/");
+  const link = await page.locator('[data-row="studyo"] a').boundingBox();
+  expect(link!.height).toBeGreaterThanOrEqual(44);
+  const slider = await page.getByLabel("Month on the timeline").boundingBox();
+  expect(slider!.height).toBeGreaterThanOrEqual(44);
+});
+
 test("under reduced motion the bars change without a transition", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
