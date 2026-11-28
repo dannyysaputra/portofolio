@@ -32,7 +32,19 @@
   }
 
   html {
-    background-color: var(--color-bg);
+    /*
+     * Indigo ground plus the page glow: one soft brass light from the top
+     * right. It sits on the root so it covers the whole canvas; on `body` it
+     * would stop with a hard edge on a short page. See DESIGN.md > Shape and depth.
+     */
+    background:
+      radial-gradient(
+          1100px 560px at 88% -8%,
+          color-mix(in srgb, var(--color-accent) 14%, transparent),
+          transparent 62%
+        )
+        no-repeat,
+      var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -41,13 +53,6 @@
   }
 
   body {
-    /* Page glow: one soft brass light from the top right. See DESIGN.md > Shape and depth. */
-    background: radial-gradient(
-        1100px 560px at 88% -8%,
-        color-mix(in srgb, var(--color-accent) 14%, transparent),
-        transparent 62%
-      )
-      no-repeat;
     font-size: 1.0625rem;
     line-height: 1.65;
     overflow-x: clip;

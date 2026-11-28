@@ -410,7 +410,7 @@ export const projects: Project[] = [
     category: "Backend, APIs & Integrations",
     context: "Studyo.io, an education platform",
     year: "2026",
-    role: "Backend Developer (part-time)",
+    role: "Backend Developer, part-time",
     teamType: "Team",
     imageUrl: "/case-studies/payments-payouts.svg",
     imageAlt: "Placeholder diagram: in-app purchases and subscriptions feeding a backend that sends payouts and reports to an analytics dashboard",

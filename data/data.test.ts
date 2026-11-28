@@ -85,6 +85,15 @@ describe("showcase details", () => {
       expect(p.showcase.hook.startsWith("How "), p.slug).toBe(true);
     }
   });
+  it("keeps year, role and team as the prototype story shows them", () => {
+    expect(projects.map((p) => [p.year, p.role, p.teamType])).toEqual([
+      ["2025", "Fullstack AI Engineer", "Solo"],
+      ["2025", "Backend Engineer", "Team"],
+      ["2025", "Backend / AI Engineer", "Team"],
+      [undefined, undefined, undefined],
+      ["2026", "Backend Developer, part-time", "Team"],
+    ]);
+  });
   it("links a job's project to a real project", () => {
     for (const j of experience) if (j.projectSlug) expect(projects.some((p) => p.slug === j.projectSlug)).toBe(true);
   });

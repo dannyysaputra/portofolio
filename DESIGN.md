@@ -82,7 +82,7 @@ Both families load through `next/font/google` with `display: swap`: `--font-jaka
 | `--radius-card` | 20px | Cards, panels, media |
 
 - Depth comes from the `surface` steps and `line` hairlines.
-- Gradients and shadows are allowed in four places only: the page glow (one soft brass radial light at the top right of `body`), device frames in demos, the story poster, and the story teaser. Nowhere else.
+- Gradients and shadows are allowed in four places only: the page glow (one soft brass radial light at the top right, set on `html` so it covers the whole canvas even on a short page), device frames in demos, the story poster, and the story teaser. Nowhere else.
 - No glass, no backdrop blur.
 
 ## Components (`components/ui/`)
