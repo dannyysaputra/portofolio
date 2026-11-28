@@ -92,3 +92,12 @@ export const skillGroups: { name: string; skills: Skill[] }[] = [
     ],
   },
 ];
+
+/** The words of the Skills section that are not a skill's own: the panel title and what each proof links to. */
+export const skillsCopy = {
+  /** Start of the panel title; the skill's name follows it. */
+  proofTitle: "Where I used",
+  project: { kind: "Project", cta: "Try the project" },
+  job: { kind: "Job", cta: "See it on the timeline" },
+  cert: { kind: "Certification", cta: "See it in awards" },
+} as const;

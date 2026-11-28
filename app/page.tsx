@@ -4,6 +4,7 @@ import Dock from "@/components/shell/Dock";
 import SectionSpy from "@/components/shell/SectionSpy";
 import About from "@/components/home/About";
 import Experience from "@/components/home/Experience";
+import Skills from "@/components/home/Skills";
 import SectionHead from "@/components/ui/SectionHead";
 import { contactLinks } from "@/data/contact";
 import { awards, certifications, experience } from "@/data/profile";
@@ -66,6 +67,8 @@ export default function Home() {
       {restSections.map((section, index) =>
         section.id === "experience" ? (
           <Experience key={section.id} shape={index + 1} nowYm={nowYm} />
+        ) : section.id === "skills" ? (
+          <Skills key={section.id} shape={index + 1} />
         ) : (
           <section
             key={section.id}
