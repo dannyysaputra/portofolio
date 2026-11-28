@@ -483,3 +483,27 @@ export const projects: Project[] = [
     },
   },
 ];
+
+/** The words around the demos and the story teaser that are the same for every project. */
+export const projectsCopy = {
+  /** Accessible name of the row of project tabs. */
+  tabsLabel: "Projects",
+  behindTitle: "What happens behind it",
+  teaserLabel: "The story behind it",
+  teaserCta: "Read the story",
+  minuteRead: "-minute read.",
+  /** Shown only without JavaScript, above the list of stories. */
+  storyListLabel: "Project stories",
+};
+
+/** The parts a story can have: the anchor and menu label of each, and how the teaser names it. */
+export const storyParts = {
+  top: { id: "s-top", label: "Overview" },
+  problem: { id: "s-why", label: "The problem", inside: "the problem" },
+  how: { id: "s-how", label: "How it works", inside: "how it works" },
+  results: { id: "s-results", label: "Results", inside: "the results" },
+  decisions: { id: "s-choices", label: "Decisions", inside: "the decisions and what they cost" },
+  lessons: { id: "s-learned", label: "What I learned", inside: "what I learned" },
+} as const;
+
+export const insideCopy = { lead: "Inside: ", last: "and " };

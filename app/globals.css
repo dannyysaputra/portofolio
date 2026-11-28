@@ -24,6 +24,9 @@
   --radius-control: 999px;
   --radius-tile: 14px;
   --radius-card: 20px;
+  /* The phone frame around a demo, and the screen inside it. */
+  --radius-phone: 34px;
+  --radius-phone-screen: 26px;
 
   /* Drop shadows. Allowed only where DESIGN.md > Shape and depth lists them. */
   --shadow-frame: 0 40px 70px -30px rgb(0 0 0 / 0.8);
@@ -33,6 +36,9 @@
   --shadow-ring: 0 0 0 4px color-mix(in srgb, var(--color-accent) 25%, transparent);
   /* Brass light around a lit dot in the awards dot field. */
   --shadow-dot: 0 0 7px var(--color-accent);
+  /* Under a demo's device frame, and brass light under the story teaser on hover. */
+  --shadow-device: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  --shadow-teaser: 0 18px 40px -22px var(--color-accent);
 }
 
 @layer base {
@@ -782,6 +788,376 @@
     }
   }
 
+  /*
+   * Projects (components/demos). A row of tabs, then the stage: one frame
+   * shared by every demo, with the controls, the device, the steps behind
+   * it, the stack, the simulation line and the way into the story.
+   */
+  .project-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .demo-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .demo-tabs [role="tab"] {
+    flex: 1 1 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 44px;
+    padding: 9px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+  }
+  .demo-tabs [role="tab"] small {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+  .demo-tabs [role="tab"]:hover {
+    border-color: var(--color-muted);
+  }
+  .demo-tabs [role="tab"][aria-selected="true"] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+  }
+  .demo-tabs [role="tab"][aria-selected="true"] small {
+    color: var(--color-accent-fg);
+  }
+
+  .stage {
+    padding: clamp(18px, 2.4vw, 30px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .demo {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .demo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+  .demo-head h3 {
+    font-size: clamp(1.5rem, 2.8vw, 2.125rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .demo-head p {
+    max-width: 56ch;
+    margin-top: 4px;
+    color: var(--color-muted);
+  }
+  .demo-meta {
+    color: var(--color-muted);
+  }
+
+  /* Controls, device, steps. A panel demo gives the device the widest column. */
+  .play {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .play[data-wide] {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .demo-col {
+    min-width: 0;
+  }
+  .demo-col h4 {
+    margin-bottom: 4px;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  /* Room for two lines, so the two outer columns start their content level. */
+  .demo-hint {
+    min-height: 2.9em;
+    margin-bottom: 12px;
+    color: var(--color-muted);
+  }
+  .demo-note {
+    min-height: 1.5em;
+    margin-top: 10px;
+    color: var(--color-accent);
+  }
+
+  .device-phone {
+    width: 100%;
+    max-width: 290px;
+    margin: 0 auto;
+    padding: 10px;
+    border: 2px solid var(--color-line-strong);
+    border-radius: var(--radius-phone);
+    background: var(--color-device);
+    box-shadow: var(--shadow-device);
+  }
+  .device-panel {
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-device);
+    box-shadow: var(--shadow-device);
+  }
+  .device-screen {
+    display: flex;
+    flex-direction: column;
+    height: 500px;
+    overflow: hidden;
+    border-radius: var(--radius-phone-screen);
+    background: var(--color-screen);
+  }
+  .device-panel .device-screen {
+    height: auto;
+    min-height: 430px;
+    border-radius: var(--radius-tile);
+  }
+  /* The strip across the top of a screen: the app's name and its status. */
+  .device-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px 10px;
+    font-size: 0.8125rem;
+  }
+  .device-bar b {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    counter-reset: step;
+  }
+  .steps li {
+    position: relative;
+    padding: 12px 14px 12px 46px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    counter-increment: step;
+    transition:
+      border-color 200ms,
+      background-color 200ms;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-surface-2);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .steps b {
+    display: block;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .steps p {
+    margin-top: 2px;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+  .steps li[data-state="on"] {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  }
+  .steps li[data-state="on"]::before {
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+  }
+  .steps li[data-state="done"] {
+    border-color: color-mix(in srgb, var(--color-ok) 55%, var(--color-line));
+  }
+  .steps li[data-state="done"]::before {
+    background: var(--color-ok);
+    color: var(--color-ok-fg);
+  }
+
+  .demo-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-line);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .facts li {
+    padding: 4px 11px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tag);
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+  .facts li[data-key] {
+    border-color: var(--color-accent);
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+  .sim {
+    color: var(--color-muted);
+  }
+
+  /* The way into the story: a brass-tinted card that is one link. */
+  .teaser {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px 28px;
+    align-items: center;
+    overflow: hidden;
+    padding: clamp(16px, 2vw, 24px);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
+    border-radius: var(--radius-card);
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--color-accent) 14%, var(--color-surface)),
+      var(--color-surface) 72%
+    );
+    transition:
+      border-color 150ms,
+      transform 150ms,
+      box-shadow 150ms;
+  }
+  .teaser:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-teaser);
+  }
+  .teaser small {
+    display: block;
+    color: var(--color-accent);
+  }
+  .teaser b {
+    display: block;
+    margin: 4px 0 6px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .teaser-inside {
+    display: block;
+    color: var(--color-muted);
+  }
+  .teaser-inside i {
+    font-style: normal;
+    color: var(--color-fg);
+    white-space: nowrap;
+  }
+  .teaser-go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 12px 20px;
+    border-radius: var(--radius-control);
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .teaser-go svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 200ms;
+  }
+  .teaser:hover .teaser-go svg {
+    transform: translateX(4px);
+  }
+  /*
+   * A band of brass light, parked off the left edge until a demo finishes.
+   * The band is a pseudo-element inside a box that never moves, so nothing
+   * measurable ever sticks out of the card.
+   */
+  .teaser-glint {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .teaser-glint::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 42%,
+      color-mix(in srgb, var(--color-accent) 26%, transparent) 50%,
+      transparent 58%
+    );
+    transform: translateX(-100%);
+  }
+
+  /* Without JavaScript: every story as a plain link. */
+  .story-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 16px;
+  }
+  .story-list a {
+    display: block;
+    padding-block: 8px;
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 4px;
+  }
+  .story-list a:hover {
+    text-decoration-color: var(--color-fg);
+  }
+
+  /* Narrow desktops and tablets: the steps move under the controls and the device. */
+  @media (max-width: 1280px) {
+    .play {
+      grid-template-columns: minmax(0, 1fr) 290px;
+    }
+    .play[data-wide] {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+    .behind {
+      grid-column: 1 / -1;
+    }
+    .behind .demo-hint {
+      min-height: 0;
+    }
+    /* Side by side where there is room; never wider than the column itself. */
+    .behind .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    }
+  }
+
   .rail {
     position: sticky;
     top: calc(env(safe-area-inset-top, 0px) + 28px);
@@ -942,6 +1318,20 @@
     .dot-field {
       grid-template-columns: repeat(26, minmax(0, 1fr));
     }
+    /* One column: controls, then the device, then the steps. */
+    .play,
+    .play[data-wide] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .demo-hint {
+      min-height: 0;
+    }
+    .device-screen {
+      height: 470px;
+    }
+    .teaser {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   /* Reading progress: fills left to right on a scroll timeline, empty without one. */
@@ -1001,6 +1391,18 @@
   }
 }
 
+@keyframes teaser-glint {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes teaser-pop {
+  50% {
+    transform: scale(1.07);
+  }
+}
+
 @keyframes depth-in {
   from {
     opacity: 0;
@@ -1016,6 +1418,14 @@
   /* Menu links glide to their section; under reduced motion they jump. */
   html {
     scroll-behavior: smooth;
+  }
+
+  /* After a demo has run: one glint across the teaser, and its pill pops twice. */
+  .teaser-glint::before {
+    animation: teaser-glint 1.1s ease-out;
+  }
+  .teaser-go[data-pinged] {
+    animation: teaser-pop 0.55s ease-out 2;
   }
 
   @supports (animation-timeline: view()) {
@@ -1058,5 +1468,14 @@
   .dot-field i,
   .dot-field i[data-lit] {
     transition: none;
+  }
+  .steps li,
+  .teaser,
+  .teaser-go svg {
+    transition: none;
+  }
+  .teaser:hover,
+  .teaser:hover .teaser-go svg {
+    transform: none;
   }
 }

@@ -78,17 +78,21 @@ Both families load through `next/font/google` with `display: swap`: `--font-jaka
 | Token | Value | Use |
 |---|---|---|
 | `--radius-tag` | 999px | Tags, the "Try it" pill |
-| `--radius-control` | 999px | Buttons, tabs, chips |
-| `--radius-tile` | 14px | Small tiles inside a card, inputs, list rows |
-| `--radius-card` | 20px | Cards, panels, media |
+| `--radius-control` | 999px | Buttons, chips |
+| `--radius-tile` | 14px | Small tiles inside a card, inputs, list rows, the two-line project tabs, the screen of a panel demo |
+| `--radius-card` | 20px | Cards, panels, media, the frame of a panel demo |
+| `--radius-phone` | 34px | The phone frame around a demo |
+| `--radius-phone-screen` | 26px | The screen inside that phone frame |
 | `--shadow-frame` | 0 40px 70px -30px black 80% | The portrait photo, the story poster |
 | `--shadow-float` | 0 16px 30px -12px black 70% | The small tags floating over the portrait or poster |
 | `--shadow-glow` | 0 0 16px -2px accent | The lit bar on the experience timeline |
 | `--shadow-ring` | 0 0 0 4px accent 25% | The ring around the timeline slider's thumb |
 | `--shadow-dot` | 0 0 7px accent | A lit dot in the awards dot field |
+| `--shadow-device` | 0 30px 60px -20px black 70% | The device frame (phone or panel) in a demo |
+| `--shadow-teaser` | 0 18px 40px -22px accent | The story teaser, on hover |
 
 - Depth comes from the `surface` steps and `line` hairlines.
-- Gradients and shadows are allowed in seven places only: the page glow (one soft brass radial light at the top right, set on `html` so it covers the whole canvas even on a short page), device frames in demos, the portrait frame with its floating tags, the story poster, the story teaser, the experience timeline (the lit bar and the slider thumb), and the awards dot field (the lit dots). Nowhere else. Shadows come from the five shadow tokens.
+- Gradients and shadows are allowed in seven places only: the page glow (one soft brass radial light at the top right, set on `html` so it covers the whole canvas even on a short page), device frames in demos, the portrait frame with its floating tags, the story poster, the story teaser, the experience timeline (the lit bar and the slider thumb), and the awards dot field (the lit dots). Nowhere else. Shadows come from the seven shadow tokens.
 - Colour values are written only in the `@theme` block of `app/globals.css`; `e2e/tokens.spec.ts` fails on a literal anywhere else.
 - No glass. Backdrop blur only on the bottom bar, which sits over scrolling content.
 

@@ -2,7 +2,7 @@
 // Add an analytics provider (GA4 via dataLayer, Vercel Analytics, etc.) in
 // sendTrackEvent only; call sites mark elements with data-track attributes.
 
-export const TRACK_EVENTS = ["whatsapp_click", "email_click", "email_copy"] as const;
+export const TRACK_EVENTS = ["whatsapp_click", "email_click", "email_copy", "demo_run", "story_open"] as const;
 export type TrackEventName = (typeof TRACK_EVENTS)[number];
 
 export type TrackPayload = {

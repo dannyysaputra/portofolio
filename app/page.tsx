@@ -6,8 +6,8 @@ import About from "@/components/home/About";
 import Awards from "@/components/home/Awards";
 import Contact from "@/components/home/Contact";
 import Experience from "@/components/home/Experience";
+import Projects from "@/components/home/Projects";
 import Skills from "@/components/home/Skills";
-import SectionHead from "@/components/ui/SectionHead";
 import { contactLinks } from "@/data/contact";
 import { awards, certifications, experience } from "@/data/profile";
 import { projects } from "@/data/projects";
@@ -31,13 +31,6 @@ const dockItems = railItems.slice(0, 5);
 
 /** Everything after About, which has its own component and no section head. */
 const restSections = sections.slice(1);
-
-/*
- * Temporary: the sections hold only their heads until Tasks 7 to 18 fill them,
- * so each gets a floor to keep the page long enough to scroll through. Remove
- * it from a section when that section gets its content.
- */
-const PLACEHOLDER_HEIGHT = "min-h-[60vh]";
 
 export default function Home() {
   // The month in Jakarta when this page was built, not the visitor's clock.
@@ -66,27 +59,24 @@ export default function Home() {
       dock={<Dock items={dockItems} />}
     >
       <About shape={0} />
-      {restSections.map((section, index) =>
-        section.id === "experience" ? (
-          <Experience key={section.id} shape={index + 1} nowYm={nowYm} />
-        ) : section.id === "skills" ? (
-          <Skills key={section.id} shape={index + 1} />
-        ) : section.id === "awards" ? (
-          <Awards key={section.id} shape={index + 1} />
-        ) : section.id === "contact" ? (
-          <Contact key={section.id} shape={index + 1} />
-        ) : (
-          <section
-            key={section.id}
-            id={section.id}
-            aria-labelledby={`${section.id}-title`}
-            data-cloud-shape={index + 1}
-            className={PLACEHOLDER_HEIGHT}
-          >
-            <SectionHead id={section.id} title={section.title ?? section.label} sub={section.sub} tryHint={section.tryHint} />
-          </section>
-        ),
-      )}
+      {restSections.map((section, index) => {
+        const shape = index + 1;
+        switch (section.id) {
+          case "projects":
+            return <Projects key={section.id} shape={shape} />;
+          case "experience":
+            return <Experience key={section.id} shape={shape} nowYm={nowYm} />;
+          case "skills":
+            return <Skills key={section.id} shape={shape} />;
+          case "awards":
+            return <Awards key={section.id} shape={shape} />;
+          case "contact":
+            return <Contact key={section.id} shape={shape} />;
+          default:
+            // A section added to the data without a component is a mistake to fix, not to hide.
+            throw new Error(`No component for the section "${section.id}".`);
+        }
+      })}
       <SectionSpy ids={sections.map((section) => section.id)} />
     </Shell>
   );
