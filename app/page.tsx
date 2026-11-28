@@ -2,9 +2,10 @@ import Shell, { type NavItem } from "@/components/shell/Shell";
 import Rail from "@/components/shell/Rail";
 import Dock from "@/components/shell/Dock";
 import SectionSpy from "@/components/shell/SectionSpy";
+import About from "@/components/home/About";
 import SectionHead from "@/components/ui/SectionHead";
 import { contactLinks } from "@/data/contact";
-import { awards, certifications, experience, profile } from "@/data/profile";
+import { awards, certifications, experience } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { sections } from "@/data/sections";
 import { skillGroups } from "@/data/skills";
@@ -20,8 +21,11 @@ const railItems: NavItem[] = sections.map(({ id, label }) => ({ href: `#${id}`, 
 /** The bottom bar has room for five; Contact is the one left out. */
 const dockItems = railItems.slice(0, 5);
 
+/** Everything after About, which has its own component and no section head. */
+const restSections = sections.slice(1);
+
 /*
- * Temporary: the sections hold only their heads until Tasks 6 to 18 fill them,
+ * Temporary: the sections hold only their heads until Tasks 7 to 18 fill them,
  * so each gets a floor to keep the page long enough to scroll through. Remove
  * it from a section when that section gets its content.
  */
@@ -50,22 +54,16 @@ export default function Home() {
       }
       dock={<Dock items={dockItems} />}
     >
-      {sections.map((section, index) => (
+      <About shape={0} />
+      {restSections.map((section, index) => (
         <section
           key={section.id}
           id={section.id}
           aria-labelledby={`${section.id}-title`}
-          data-cloud-shape={index}
+          data-cloud-shape={index + 1}
           className={PLACEHOLDER_HEIGHT}
         >
-          {section.title ? (
-            <SectionHead id={section.id} title={section.title} sub={section.sub} tryHint={section.tryHint} />
-          ) : (
-            // Placeholder opener. Task 6 replaces it with the About section.
-            <h1 id={`${section.id}-title`} className="type-display">
-              {profile.name}
-            </h1>
-          )}
+          <SectionHead id={section.id} title={section.title ?? section.label} sub={section.sub} tryHint={section.tryHint} />
         </section>
       ))}
       <SectionSpy ids={sections.map((section) => section.id)} />

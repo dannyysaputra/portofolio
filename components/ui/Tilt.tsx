@@ -2,11 +2,14 @@
 
 import { useRef, type ReactNode } from "react";
 
-const MAX_DEG = 4;
+const DEFAULT_MAX_DEG = 4;
 
 // Pointer tilt using CSS perspective transforms. Mouse only; the CSS disables
 // it under prefers-reduced-motion. Transform-only, so it never shifts layout.
-export default function Tilt({ children, className = "" }: { children: ReactNode; className?: string }) {
+// `max` is the lean in degrees when the pointer is at an edge of the element.
+type TiltProps = { children: ReactNode; className?: string; max?: number };
+
+export default function Tilt({ children, className = "", max = DEFAULT_MAX_DEG }: TiltProps) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef<number | null>(null);
 
@@ -27,7 +30,7 @@ export default function Tilt({ children, className = "" }: { children: ReactNode
       const r = el.getBoundingClientRect();
       const x = (clientX - r.left) / r.width - 0.5;
       const y = (clientY - r.top) / r.height - 0.5;
-      set(-y * MAX_DEG, x * MAX_DEG);
+      set(-y * 2 * max, x * 2 * max);
     });
   };
 

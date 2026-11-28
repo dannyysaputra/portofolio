@@ -188,6 +188,129 @@
     scroll-margin-top: 20px;
   }
 
+  /* About: words beside the portrait, the five numbers across the bottom. */
+  .shell-main > section.about {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 30px 48px;
+    align-items: center;
+  }
+  .about h1 em {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .about-hi {
+    margin-bottom: 12px;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-muted);
+  }
+  .about-hi b {
+    font-weight: inherit;
+    color: var(--color-fg);
+  }
+  .about .glance {
+    grid-column: 1 / -1;
+  }
+
+  /* Big numbers with a line under each (components/home/Glance.tsx). */
+  .glance {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .glance-tile {
+    flex: 1 1 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .glance-tile b {
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+  a.glance-tile {
+    transition:
+      border-color 150ms,
+      transform 150ms;
+  }
+  a.glance-tile:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+
+  /*
+   * The tilting frame (components/home/Portrait.tsx). The frame keeps its
+   * children in 3D so the outline sits behind and the tags float in front.
+   */
+  .portrait {
+    width: 100%;
+    max-width: 400px;
+    justify-self: end;
+  }
+  .portrait-pin {
+    position: relative;
+    transform-style: preserve-3d;
+  }
+  .portrait-pin::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-card);
+    transform: translate3d(16px, 16px, -40px);
+  }
+  .portrait-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 55% 18%;
+    border-radius: var(--radius-card);
+    background: var(--color-surface-2);
+    box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.8);
+  }
+  .portrait-tag {
+    position: absolute;
+    padding: 8px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-device);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    transform: translateZ(50px);
+    box-shadow: 0 16px 30px -12px rgb(0 0 0 / 0.7);
+  }
+  .portrait-tag small {
+    display: block;
+    font-size: inherit;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+  .portrait-tag-a {
+    left: -22px;
+    bottom: 54px;
+  }
+  .portrait-tag-b {
+    right: 14px;
+    top: 18px;
+  }
+
   .rail {
     position: sticky;
     top: calc(env(safe-area-inset-top, 0px) + 28px);
@@ -266,6 +389,24 @@
       gap: 64px;
     }
     .rail {
+      display: none;
+    }
+    .shell-main > section.about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .portrait {
+      order: -1;
+      max-width: 250px;
+      justify-self: start;
+    }
+    .portrait-photo {
+      aspect-ratio: 1;
+    }
+    .portrait-tag-a {
+      left: 12px;
+      bottom: -16px;
+    }
+    .portrait-tag-b {
       display: none;
     }
     .dock {
