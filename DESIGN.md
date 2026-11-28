@@ -83,9 +83,11 @@ Both families load through `next/font/google` with `display: swap`: `--font-jaka
 | `--radius-card` | 20px | Cards, panels, media |
 | `--shadow-frame` | 0 40px 70px -30px black 80% | The portrait photo, the story poster |
 | `--shadow-float` | 0 16px 30px -12px black 70% | The small tags floating over the portrait or poster |
+| `--shadow-glow` | 0 0 16px -2px accent | The lit bar on the experience timeline |
+| `--shadow-ring` | 0 0 0 4px accent 25% | The ring around the timeline slider's thumb |
 
 - Depth comes from the `surface` steps and `line` hairlines.
-- Gradients and shadows are allowed in five places only: the page glow (one soft brass radial light at the top right, set on `html` so it covers the whole canvas even on a short page), device frames in demos, the portrait frame with its floating tags, the story poster, and the story teaser. Nowhere else. Shadows come from the two shadow tokens.
+- Gradients and shadows are allowed in six places only: the page glow (one soft brass radial light at the top right, set on `html` so it covers the whole canvas even on a short page), device frames in demos, the portrait frame with its floating tags, the story poster, the story teaser, and the experience timeline (the lit bar and the slider thumb). Nowhere else. Shadows come from the four shadow tokens.
 - Colour values are written only in the `@theme` block of `app/globals.css`; `e2e/tokens.spec.ts` fails on a literal anywhere else.
 - No glass. Backdrop blur only on the bottom bar, which sits over scrolling content.
 

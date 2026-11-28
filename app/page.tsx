@@ -3,12 +3,17 @@ import Rail from "@/components/shell/Rail";
 import Dock from "@/components/shell/Dock";
 import SectionSpy from "@/components/shell/SectionSpy";
 import About from "@/components/home/About";
+import Experience from "@/components/home/Experience";
 import SectionHead from "@/components/ui/SectionHead";
 import { contactLinks } from "@/data/contact";
 import { awards, certifications, experience } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { sections } from "@/data/sections";
 import { skillGroups } from "@/data/skills";
+import { currentYm } from "@/lib/timeline";
+
+/** Rebuilt once a day, so "now" on the timeline is never more than a day old. */
+export const revalidate = 86400;
 
 const counts: Record<string, number> = {
   projects: projects.length,
@@ -32,6 +37,9 @@ const restSections = sections.slice(1);
 const PLACEHOLDER_HEIGHT = "min-h-[60vh]";
 
 export default function Home() {
+  // The month in Jakarta when this page was built, not the visitor's clock.
+  const nowYm = currentYm();
+
   return (
     <Shell
       rail={
@@ -55,17 +63,21 @@ export default function Home() {
       dock={<Dock items={dockItems} />}
     >
       <About shape={0} />
-      {restSections.map((section, index) => (
-        <section
-          key={section.id}
-          id={section.id}
-          aria-labelledby={`${section.id}-title`}
-          data-cloud-shape={index + 1}
-          className={PLACEHOLDER_HEIGHT}
-        >
-          <SectionHead id={section.id} title={section.title ?? section.label} sub={section.sub} tryHint={section.tryHint} />
-        </section>
-      ))}
+      {restSections.map((section, index) =>
+        section.id === "experience" ? (
+          <Experience key={section.id} shape={index + 1} nowYm={nowYm} />
+        ) : (
+          <section
+            key={section.id}
+            id={section.id}
+            aria-labelledby={`${section.id}-title`}
+            data-cloud-shape={index + 1}
+            className={PLACEHOLDER_HEIGHT}
+          >
+            <SectionHead id={section.id} title={section.title ?? section.label} sub={section.sub} tryHint={section.tryHint} />
+          </section>
+        ),
+      )}
       <SectionSpy ids={sections.map((section) => section.id)} />
     </Shell>
   );

@@ -28,6 +28,9 @@
   /* Drop shadows. Allowed only where DESIGN.md > Shape and depth lists them. */
   --shadow-frame: 0 40px 70px -30px rgb(0 0 0 / 0.8);
   --shadow-float: 0 16px 30px -12px rgb(0 0 0 / 0.7);
+  /* Brass light around the lit timeline bar, and the ring around the slider thumb. */
+  --shadow-glow: 0 0 16px -2px var(--color-accent);
+  --shadow-ring: 0 0 0 4px color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 @layer base {
@@ -315,6 +318,213 @@
     top: 18px;
   }
 
+  /*
+   * Experience (components/home/ExperienceTimeline.tsx): the selected month
+   * and its sentence, then one row per job with its words beside its bar.
+   */
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 20px;
+    margin-bottom: 22px;
+  }
+  .when-month {
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.625rem, 3.4vw, 2.5rem);
+    line-height: 1.1;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .when-say {
+    flex: 1 1 320px;
+    max-width: 64ch;
+    font-size: 1rem;
+  }
+
+  .gantt {
+    --gantt-label: 340px;
+    display: flex;
+    flex-direction: column;
+  }
+  .gantt-row {
+    display: grid;
+    grid-template-columns: var(--gantt-label) minmax(0, 1fr);
+    gap: 10px 28px;
+    align-items: center;
+    padding: 18px 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .gantt-axis {
+    padding: 0 0 8px;
+    border-top: 0;
+  }
+
+  .job {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-width: 0;
+  }
+  .job h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .job-now {
+    padding: 1px 8px;
+    border-radius: var(--radius-tag);
+    background: var(--color-ok);
+    color: var(--color-ok-fg);
+  }
+  .job-title {
+    font-weight: 600;
+  }
+  .job-dates,
+  .job-notes {
+    color: var(--color-muted);
+  }
+  .job-notes {
+    max-width: 46ch;
+    margin-top: 6px;
+  }
+  .job-won {
+    margin-top: 8px;
+    padding: 3px 11px;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-tag);
+    font-weight: 600;
+  }
+  .job-link {
+    margin-top: 8px;
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .job-link:hover {
+    color: var(--color-accent-hover);
+  }
+
+  /* The bar and the year marks share one inset, so both line up with the thumb's centre. */
+  .track {
+    position: relative;
+    height: 14px;
+    border-radius: var(--radius-tag);
+    background: var(--color-surface);
+  }
+  .track-in,
+  .scale-in {
+    position: absolute;
+    inset: 0 9px;
+  }
+  .bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: var(--radius-tag);
+    background: var(--color-line-strong);
+    transition:
+      background-color 200ms,
+      box-shadow 200ms;
+  }
+  [data-active="true"] > .track .bar {
+    background: var(--color-accent);
+    box-shadow: var(--shadow-glow);
+  }
+  .gantt-study .bar {
+    border: 1px dashed var(--color-muted);
+    background: transparent;
+  }
+  .gantt-study[data-active="true"] > .track .bar {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+    box-shadow: none;
+  }
+  .cursor {
+    position: absolute;
+    top: -9px;
+    bottom: -9px;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--color-fg);
+  }
+
+  .scale {
+    position: relative;
+    height: 64px;
+  }
+  .scale-in span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  /* 44px tall so a thumb can grab it; the visible line is 2px. */
+  .scale input {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: grab;
+  }
+  .scale input:focus-visible {
+    outline-offset: 0;
+    border-radius: var(--radius-tile);
+  }
+  .scale input:active {
+    cursor: grabbing;
+  }
+  .scale input::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--color-line-strong);
+  }
+  .scale input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -8px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: var(--shadow-ring);
+  }
+  .scale input::-moz-range-track {
+    height: 2px;
+    background: var(--color-line-strong);
+  }
+  .scale input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: var(--shadow-ring);
+  }
+
+  /* No mouse: the link to the project grows to a thumb-sized target. */
+  @media (pointer: coarse) {
+    .job-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-top: 0;
+    }
+  }
+
   .rail {
     position: sticky;
     top: calc(env(safe-area-inset-top, 0px) + 28px);
@@ -420,6 +630,13 @@
       bottom: -16px;
     }
     .portrait-tag-b {
+      display: none;
+    }
+    /* Each job's words sit above its bar. */
+    .gantt-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .gantt-axis > div:first-child {
       display: none;
     }
     .dock {
@@ -528,5 +745,8 @@
   }
   a.glance-tile:hover {
     transform: none;
+  }
+  .bar {
+    transition: none;
   }
 }
