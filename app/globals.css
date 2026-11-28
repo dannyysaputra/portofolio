@@ -31,6 +31,8 @@
   /* Brass light around the lit timeline bar, and the ring around the slider thumb. */
   --shadow-glow: 0 0 16px -2px var(--color-accent);
   --shadow-ring: 0 0 0 4px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  /* Brass light around a lit dot in the awards dot field. */
+  --shadow-dot: 0 0 7px var(--color-accent);
 }
 
 @layer base {
@@ -657,6 +659,129 @@
     }
   }
 
+  /*
+   * Awards (components/home/Awards.tsx). One large card for the award with a
+   * known field size, with its dot field; the rest are tiles in a row.
+   */
+  .award-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: 28px;
+    align-items: center;
+    padding: clamp(18px, 2.4vw, 30px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .award-feature p {
+    color: var(--color-muted);
+  }
+  .award-feature h3 {
+    margin-top: 12px;
+  }
+  .award-result {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3.5rem, 8vw, 6.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  /*
+   * The dot field (components/home/DotField.tsx). "narrowed" is the result:
+   * the lit dots in brass, the rest dimmed. "full" shows every dot alike with
+   * transitions off, so a replay starts from a clean field.
+   */
+  .dot-field {
+    display: grid;
+    grid-template-columns: repeat(50, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .dot-field i {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-muted);
+    transition:
+      opacity 500ms,
+      background-color 500ms,
+      box-shadow 500ms;
+  }
+  .dot-field[data-phase="full"] i {
+    transition: none;
+  }
+  .dot-field[data-phase="narrowed"] i:not([data-lit]) {
+    opacity: 0.16;
+  }
+  /* The finalists light up once the slowest of the others has started to fade. */
+  .dot-field i[data-lit] {
+    background: var(--color-accent);
+    box-shadow: var(--shadow-dot);
+    transition-delay: 1.7s;
+  }
+  .dot-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    /* As tall as the button, which arrives after the page's script: nothing moves when it does. */
+    min-height: 36px;
+    margin-top: 14px;
+    color: var(--color-muted);
+  }
+  .replay {
+    padding: 6px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+  .replay:hover {
+    border-color: var(--color-muted);
+  }
+
+  .wins {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .win {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+  .win-result {
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.875rem, 3.6vw, 2.75rem);
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  .win h3 {
+    font-size: 1.125rem;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+  .win small,
+  .win p {
+    color: var(--color-muted);
+  }
+
+  /* No mouse: the Replay button grows to a thumb-sized target. */
+  @media (pointer: coarse) {
+    .dot-caption,
+    .replay {
+      min-height: 44px;
+    }
+  }
+
   .rail {
     position: sticky;
     top: calc(env(safe-area-inset-top, 0px) + 28px);
@@ -792,8 +917,24 @@
       align-items: center;
       min-height: 44px;
     }
+    /* The big number sits above its dots, and the tiles stack. */
+    .award-feature,
+    .wins {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dot-caption,
+    .replay {
+      min-height: 44px;
+    }
     .dock {
       display: flex;
+    }
+  }
+
+  /* Narrow phones: fewer, larger dots to a row. */
+  @media (max-width: 640px) {
+    .dot-field {
+      grid-template-columns: repeat(26, minmax(0, 1fr));
     }
   }
 
@@ -907,5 +1048,9 @@
   }
   .chip:hover {
     transform: none;
+  }
+  .dot-field i,
+  .dot-field i[data-lit] {
+    transition: none;
   }
 }
