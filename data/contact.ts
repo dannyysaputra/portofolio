@@ -1,3 +1,4 @@
+import type { TrackEventName } from "@/lib/track";
 import { profile } from "./profile";
 
 // WhatsApp link in the form https://wa.me/<country code><number> (digits only, no "+").
@@ -8,9 +9,23 @@ export const WHATSAPP_PREFILL = "Hi Danny, I'd like to talk about a project.";
 
 export const whatsappHref = `${WHATSAPP_URL}?text=${encodeURIComponent(WHATSAPP_PREFILL)}`;
 
-/** The three ways to reach Danny besides email, in the order they are shown. */
-export const contactLinks: { label: string; href: string }[] = [
-  { label: "WhatsApp", href: whatsappHref },
+export type ContactLink = {
+  label: string;
+  href: string;
+  /** The click event this link reports, where one exists for it. */
+  track?: TrackEventName;
+};
+
+/** The three ways to reach Danny besides email, in the order they are shown. The first is the main one. */
+export const contactLinks: ContactLink[] = [
+  { label: "WhatsApp", href: whatsappHref, track: "whatsapp_click" },
   { label: "LinkedIn", href: profile.linkedin },
   { label: "GitHub", href: profile.github },
 ];
+
+/** What the copy button says: at rest, after copying, and when the browser refuses the clipboard. */
+export const contactCopy = {
+  copy: "Copy email",
+  copied: "Copied",
+  selected: "Selected, now copy it",
+};
