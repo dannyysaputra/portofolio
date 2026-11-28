@@ -30,21 +30,19 @@ export const metadata: Metadata = {
     default: siteTitle,
     template: `%s | ${profile.name}`,
   },
-  description: profile.positioning,
+  description: profile.intro,
   openGraph: {
     title: siteTitle,
-    description: profile.positioning,
+    description: profile.intro,
     url: "/",
     siteName: profile.name,
     type: "website",
     locale: "en_US",
-    images: [profile.ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
-    description: profile.positioning,
-    images: [profile.ogImage.url],
+    description: profile.intro,
   },
 };
 
@@ -65,7 +63,7 @@ export default function RootLayout({
     "jobTitle": profile.role,
     "url": profile.siteUrl,
     "sameAs": [profile.github, profile.linkedin],
-    "description": profile.positioning,
+    "description": profile.intro,
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Bandung",

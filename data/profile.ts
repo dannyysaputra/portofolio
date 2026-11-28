@@ -1,7 +1,7 @@
 export const profile = {
   name: "Danny Suggi Saputra",
   displayName: "Danny",
-  role: "AI Automation & Backend Engineer",
+  role: "Product Engineer",
   email: "dannysaputra3003@gmail.com",
   github: "https://github.com/dannyysaputra",
   linkedin: "https://linkedin.com/in/dannyysaputra",
@@ -9,57 +9,74 @@ export const profile = {
   location: "Bandung, Indonesia",
   siteUrl: "https://portofolio-danny.vercel.app",
   profileImageUrl: "/IMG_9498.jpg",
-  ogImage: {
-    url: "/og-image.png",
-    width: 1200,
-    height: 630,
-    alt: "Danny Suggi Saputra: turn hours of manual work into systems that run on their own.",
-  },
-  positioning:
-    "I help businesses replace manual work with AI automation and reliable backend systems, delivered fast using an agentic AI workflow.",
-  headline: "Turn hours of manual work into systems that run on their own.",
-  subheadline:
-    "I build AI automation and reliable backend systems for businesses and startups, delivered fast with a team of AI coding agents that I direct.",
+  intro:
+    "I'm a product engineer based in Bandung, Indonesia. I work on backend systems, AI automation, and the product around them. Right now I'm a Product Engineer at Solve Education! and a part-time Backend Developer at Studyo.io.",
   availability: "Available for freelance and contract projects",
   education: {
     degree: "Informatics Engineering",
     school: "UIN Sunan Gunung Djati Bandung",
+    /** "YYYY-MM", used by the timeline. */
+    start: "2022-08",
+    end: "2026-07",
     date: "Aug 2022 – Jul 2026",
-    note: "GPA 3.87 / 4.00",
+    gpa: "3.87",
+    gpaScale: "4.00",
   },
 };
 
-export type Experience = {
-  title: string;
+export type Job = {
+  id: string;
   company: string;
-  date: string;
+  title: string;
+  /** "YYYY-MM". */
+  start: string;
+  /** "YYYY-MM". Missing while the job is current. */
+  end?: string;
   notes: string;
+  /** How the job reads inside the timeline sentence. */
+  say: string;
+  highlight?: string;
+  /** The project whose demo shows what was built there. */
+  projectSlug?: string;
 };
 
-export const experience: Experience[] = [
+export const experience: Job[] = [
   {
-    title: "Product Engineer",
+    id: "solve",
     company: "Solve Education!",
-    date: "Apr 2026 – Present",
+    title: "Product Engineer",
+    start: "2026-04",
     notes: "Product engineering and workflow automation for an education technology organization.",
+    say: "Product Engineer at Solve Education!",
   },
   {
-    title: "Backend Developer (part-time)",
+    id: "studyo",
     company: "Studyo.io",
-    date: "Jan 2026 – Present",
+    title: "Backend Developer, part-time",
+    start: "2026-01",
     notes: "Backend for in-app purchases, subscriptions, automated payouts, and admin analytics.",
+    say: "part-time Backend Developer at Studyo.io",
+    projectSlug: "subscription-payments-payouts",
   },
   {
-    title: "Backend Developer",
+    id: "m101",
     company: "PT Muslim Seratus Satu",
-    date: "Nov 2025 – Dec 2025",
+    title: "Backend Developer",
+    start: "2025-11",
+    end: "2025-12",
     notes: "REST APIs and event-driven services on Kafka for real-time data sync and notifications.",
+    say: "Backend Developer at PT Muslim Seratus Satu",
+    highlight: "50% lower system latency",
   },
   {
-    title: "Software Engineer",
+    id: "medisoft",
     company: "PT Dwi Medisoft Indonesia",
-    date: "Oct 2024 – Mar 2025",
-    notes: "Hospital information system (SIMRS) in Vue.js and Laravel, with lab-equipment integration at near-100% data accuracy.",
+    title: "Software Engineer",
+    start: "2024-10",
+    end: "2025-03",
+    notes: "Hospital information system (SIMRS) in Vue.js and Laravel, with lab-equipment integration.",
+    say: "Software Engineer at PT Dwi Medisoft Indonesia",
+    highlight: "Near-100% data accuracy",
   },
 ];
 
@@ -68,32 +85,43 @@ export type Award = {
   issuer: string;
   date: string;
   detail?: string;
+  /** The short result shown large, such as "Top 13". */
+  big: string;
+  rank?: number;
+  fieldSize?: number;
 };
 
 export const awards: Award[] = [
   {
-    title: "Top 100, Google Solution Challenge 2024",
+    title: "Google Solution Challenge 2024",
     issuer: "Google for Developers",
     date: "Apr 2024",
     detail: "Led the team that built EduConnect.",
+    big: "Top 100",
   },
   {
-    title: "3rd Winner, Hackathon IT Fair XIII",
+    title: "Hackathon IT Fair XIII",
     issuer: "HIMATIF UIN Sunan Gunung Djati Bandung",
     date: "Feb 2024",
+    big: "3rd Winner",
   },
   {
-    title: "Top 13, Hackfest Indonesia",
+    title: "Hackfest Indonesia",
     issuer: "GDSC Indonesia",
     date: "Jan 2024",
     detail: "Out of 650+ registered teams.",
+    big: "Top 13",
+    rank: 13,
+    fieldSize: 650,
   },
 ];
 
 export const certifications: Award[] = [
   {
-    title: "Red Hat Certified System Administrator (RHCSA)",
+    title: "Red Hat Certified System Administrator",
     issuer: "Red Hat",
     date: "Dec 2023",
+    detail: "Certification for running Linux servers.",
+    big: "RHCSA",
   },
 ];

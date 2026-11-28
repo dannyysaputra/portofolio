@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { MessageCircle, Plus } from "lucide-react";
 import { whatsappHref } from "@/data/contact";
-import { profile } from "@/data/profile";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Tag from "@/components/ui/Tag";
@@ -29,7 +28,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: project.summary,
       type: "article",
       url: `/projects/${project.slug}`,
-      images: [profile.ogImage],
     },
   };
 }
