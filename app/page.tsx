@@ -36,7 +36,7 @@ export default function Home() {
     <Shell
       rail={
         <Rail items={railItems}>
-          <ul className="type-small flex flex-col gap-1.5">
+          <ul className="rail-links type-small flex flex-col gap-1.5">
             {contactLinks.map((link) => (
               <li key={link.label}>
                 <a

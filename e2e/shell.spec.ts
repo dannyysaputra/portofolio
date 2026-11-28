@@ -90,3 +90,15 @@ test("a story page still has its main landmark", async ({ page }) => {
   await page.goto("/projects/kasep");
   await expect(page.locator("main#main")).toHaveCount(1);
 });
+
+// A tablet on its side is wide enough for the side menu and has no mouse.
+test("every side-menu link is thumb-sized on a touch screen", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 1180, height: 820 } });
+  const page = await context.newPage();
+  await page.goto("/");
+  expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+  const heights = await page.locator("[data-cloud-dock] a").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+  expect(heights.length).toBe(9);
+  for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
+  await context.close();
+});

@@ -110,3 +110,13 @@ test("under reduced motion the portrait stays flat", async ({ page }) => {
   await page.waitForTimeout(150);
   expect(await page.locator("[data-cloud-anchor] .tilt").evaluate((el) => getComputedStyle(el).transform)).toBe("none");
 });
+
+test("under reduced motion a tile does not slide when pointed at", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const duration = () => page.locator("[data-glance] a").first().evaluate((el) => getComputedStyle(el).transitionDuration);
+  // With motion allowed the tile does ease, so the check below can fail.
+  expect(await duration()).not.toMatch(/^0s(, 0s)*$/);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await duration()).toMatch(/^0s(, 0s)*$/);
+});

@@ -68,7 +68,8 @@ Both families load through `next/font/google` with `display: swap`: `--font-jaka
 ### Space and layout
 
 - 4px base. Common steps: 8, 12, 16, 24, 32, 48, 64, 96, 128.
-- Container: max 72rem, side gutter 1.25rem (mobile) / 2rem (>= 768px).
+- Home page shell (`.shell`): max 1320px, a 200px side menu beside the content above 900px, a bottom bar at 900px and below, side gutter 16px.
+- Container (`.container-page`): max 72rem, side gutter 1.25rem (mobile) / 2rem (>= 768px).
 - Layout is left-aligned. Line length: body text max `65ch`, section intros max `60ch`.
 - No horizontal page scroll at 390, 768, 1180 and 1440 wide.
 
@@ -80,10 +81,13 @@ Both families load through `next/font/google` with `display: swap`: `--font-jaka
 | `--radius-control` | 999px | Buttons, tabs, chips |
 | `--radius-tile` | 14px | Small tiles inside a card, inputs, list rows |
 | `--radius-card` | 20px | Cards, panels, media |
+| `--shadow-frame` | 0 40px 70px -30px black 80% | The portrait photo, the story poster |
+| `--shadow-float` | 0 16px 30px -12px black 70% | The small tags floating over the portrait or poster |
 
 - Depth comes from the `surface` steps and `line` hairlines.
-- Gradients and shadows are allowed in four places only: the page glow (one soft brass radial light at the top right, set on `html` so it covers the whole canvas even on a short page), device frames in demos, the story poster, and the story teaser. Nowhere else.
-- No glass, no backdrop blur.
+- Gradients and shadows are allowed in five places only: the page glow (one soft brass radial light at the top right, set on `html` so it covers the whole canvas even on a short page), device frames in demos, the portrait frame with its floating tags, the story poster, and the story teaser. Nowhere else. Shadows come from the two shadow tokens.
+- Colour values are written only in the `@theme` block of `app/globals.css`; `e2e/tokens.spec.ts` fails on a literal anywhere else.
+- No glass. Backdrop blur only on the bottom bar, which sits over scrolling content.
 
 ## Components (`components/ui/`)
 
