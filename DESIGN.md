@@ -30,6 +30,9 @@ Contrast is the WCAG 2.x ratio, computed from the hex values. AA for normal text
 | `ok-fg` | `#06240f` | Text on `ok` backgrounds | 9.45 : 1 on `ok` | - |
 | `device` | `#0a1220` | Device frame glass in demos | - | - |
 | `screen` | `#101b31` | Device screen ground in demos | - | - |
+| `board` | `#b78a55` | The wooden cutting board in the Kasep demo (top of its gradient) | - | - |
+| `board-dark` | `#94693a` | The same board, bottom of its gradient | - | - |
+| `board-fg` | `#2c1c08` | Words written on the board, at 19px bold or larger only (large text needs 3 : 1) | 5.31 : 1 on `board` | 3.40 : 1 on `board-dark` |
 
 The four text colours also pass on the other grounds they can sit on:
 
@@ -53,6 +56,10 @@ Every text pair passes WCAG AA (lowest is `accent` on `surface-2`, 5.91 : 1). `l
 | Body | (default) | Plus Jakarta Sans 400 | 1.0625rem / 1.65 | Max 65ch (`.measure`) |
 | Small | `.type-small` | Plus Jakarta Sans 400 | 0.875rem / 1.55 | |
 | Label | `.type-label` | Plus Jakarta Sans 700 | 0.72rem / 1.4, uppercase, tracking 0.09em | Tags, field labels, the "Try it" pill |
+
+`--font-mono` is the system monospace stack. It appears in one kind of place only: the block under a demo's steps that shows the data a run returned.
+
+The ingredient drawings in the Kasep demo (`components/demos/kasep/icons.tsx`) are illustrations of food and carry their own colours; they are not interface colours and have no tokens.
 
 Both families load through `next/font/google` with `display: swap`: `--font-jakarta` (body, `--font-sans`) and `--font-bricolage` (display). `--font-display` falls back to the body face, then the system face. `h1`, `h2` and `h3` use the display face even without a type class.
 
@@ -90,9 +97,12 @@ Both families load through `next/font/google` with `display: swap`: `--font-jaka
 | `--shadow-dot` | 0 0 7px accent | A lit dot in the awards dot field |
 | `--shadow-device` | 0 30px 60px -20px black 70% | The device frame (phone or panel) in a demo |
 | `--shadow-teaser` | 0 18px 40px -22px accent | The story teaser, on hover |
+| `--radius-box` | 8px | The box a scan draws around something it found on a demo's screen |
+| `--shadow-item` | 0 6px 5px black 35% | Under an ingredient lying on the Kasep board (a drop shadow on the drawing) |
+| `--shadow-scan` | 0 0 18px 4px ok | The glow of the scan line on the Kasep board |
 
 - Depth comes from the `surface` steps and `line` hairlines.
-- Gradients and shadows are allowed in seven places only: the page glow (one soft brass radial light at the top right, set on `html` so it covers the whole canvas even on a short page), device frames in demos, the portrait frame with its floating tags, the story poster, the story teaser, the experience timeline (the lit bar and the slider thumb), and the awards dot field (the lit dots). Nowhere else. Shadows come from the seven shadow tokens.
+- Gradients and shadows are allowed in seven places only: the page glow (one soft brass radial light at the top right, set on `html` so it covers the whole canvas even on a short page), device frames in demos and what is on their screens (the Kasep board, the ingredients on it and its scan line), the portrait frame with its floating tags, the story poster, the story teaser, the experience timeline (the lit bar and the slider thumb), and the awards dot field (the lit dots). Nowhere else. Shadows come from the nine shadow tokens.
 - Colour values are written only in the `@theme` block of `app/globals.css`; `e2e/tokens.spec.ts` fails on a literal anywhere else.
 - No glass. Backdrop blur only on the bottom bar, which sits over scrolling content.
 

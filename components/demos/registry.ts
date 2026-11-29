@@ -1,20 +1,20 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { Project } from "@/data/projects";
-import StubDemo from "./StubDemo";
+import KasepDemo from "./kasep/KasepDemo";
 
 /*
  * The demo behind each project tab, by slug. Kasep is the tab the page opens
  * on, so it ships with the page; the others load when their tab is opened.
  *
- * TEMPORARY: every slug still points at StubDemo. Tasks 13 to 17 replace
- * them one by one; when the last one goes, StubDemo.tsx and
+ * TEMPORARY: the four slugs after Kasep still point at StubDemo. Tasks 14 to
+ * 17 replace them one by one; when the last one goes, StubDemo.tsx and
  * e2e/demo-stub.spec.ts go with it.
  */
 const stub = () => dynamic<{ project: Project }>(() => import("./StubDemo"));
 
 export const demos: Record<string, ComponentType<{ project: Project }>> = {
-  kasep: StubDemo,
+  kasep: KasepDemo,
   arabicara: stub(),
   "ai-screening-service": stub(),
   "lead-discovery-automation": stub(),

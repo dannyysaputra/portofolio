@@ -28,6 +28,16 @@ async function home(page: Page, path = "/") {
  * other than the first loads its code on demand; a test that moves on at
  * once would act on the demo that was open before.
  */
+/**
+ * Stops the page's timers before it loads. The Kasep demo takes its first
+ * photo by itself 900ms after it appears; a test that reads a demo as it is
+ * before any run holds the clock still. Call before `home()`.
+ */
+async function stopClock(page: Page) {
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+}
+
 async function pick(page: Page, name: RegExp) {
   await expect(async () => {
     await tab(page, name).click();
@@ -67,6 +77,7 @@ test("the section says what it is and what to try", async ({ page }) => {
 });
 
 test("the open demo shows the project, its steps, its facts and the simulation line", async ({ page }) => {
+  await stopClock(page);
   await home(page);
   const demo = page.locator(open);
   await expect(demo).toHaveAttribute("data-demo", "kasep");
@@ -152,6 +163,7 @@ test("picking a tab shows that project and keeps the ones already opened", async
 });
 
 test("every project shows its own simulation line and step count", async ({ page }) => {
+  await stopClock(page);
   await home(page);
   const expected: [RegExp, string, number][] = [
     [/^Kasep/, "This is a simulation with sample ingredients and recipes.", 3],

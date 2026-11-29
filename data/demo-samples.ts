@@ -34,6 +34,31 @@ export const RECIPES: Recipe[] = [
   { name: "Perkedel kentang", about: "Potato fritters", needs: ["potato", "egg", "shallot"] },
 ];
 
+/** What is on the board when the demo opens. */
+export const DEFAULT_BOARD: string[] = ["egg", "rice", "shallot", "chili"];
+
+/** Every line the Kasep demo shows besides the sample data above. */
+export const kasepCopy = {
+  status: { camera: "Camera", busy: "Scanning", done: "Recipes" },
+  button: { camera: "Take photo", busy: "Looking...", done: "Retake photo" },
+  boardFull: "The board fits six. Take one off first.",
+  boardEmpty: "The board is empty. Pick an ingredient.",
+  sending: "Sending the photo...",
+  received: "Photo received.",
+  looking: "Looking at the photo...",
+  found: (names: string[]) => `Found ${names.length}: ${names.join(", ")}`,
+  matching: "Matching recipes...",
+  matched: (count: number) => `${count} ${count === 1 ? "recipe" : "recipes"} matched.`,
+  noMatch: "No recipe uses two or more of these yet.",
+  resultsTitle: "You can cook",
+  uses: (count: number) => `Uses ${count} of your ingredients`,
+  stillNeeds: (names: string[]) => `Still needs ${names.join(", ")}`,
+  emptyTitle: "Nothing to cook yet",
+  emptyHeading: "Try another mix",
+  emptyAdvice: "Add egg, garlic or shallot. Most recipes here use one of them.",
+  rawLabel: "See what the app receives",
+};
+
 // Arabicara
 export const WORDS: { ar: string; latin: string; meaning: string }[] = [
   { ar: "كتاب", latin: "kitab", meaning: "book" },

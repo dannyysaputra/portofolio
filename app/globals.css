@@ -16,9 +16,15 @@
   --color-ok-fg: #06240f;
   --color-device: #0a1220;
   --color-screen: #101b31;
+  /* The wooden cutting board in the Kasep demo, and the words written on it. */
+  --color-board: #b78a55;
+  --color-board-dark: #94693a;
+  --color-board-fg: #2c1c08;
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-jakarta), system-ui, sans-serif;
+  /* Only where a demo shows the data it returned. */
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
 
   --radius-tag: 999px;
   --radius-control: 999px;
@@ -27,6 +33,8 @@
   /* The phone frame around a demo, and the screen inside it. */
   --radius-phone: 34px;
   --radius-phone-screen: 26px;
+  /* The box a scan draws around something it has found. */
+  --radius-box: 8px;
 
   /* Drop shadows. Allowed only where DESIGN.md > Shape and depth lists them. */
   --shadow-frame: 0 40px 70px -30px rgb(0 0 0 / 0.8);
@@ -39,6 +47,9 @@
   /* Under a demo's device frame, and brass light under the story teaser on hover. */
   --shadow-device: 0 30px 60px -20px rgb(0 0 0 / 0.7);
   --shadow-teaser: 0 18px 40px -22px var(--color-accent);
+  /* On a demo's screen: under an ingredient lying on the board, and the glow of the scan line. */
+  --shadow-item: 0 6px 5px rgb(0 0 0 / 0.35);
+  --shadow-scan: 0 0 18px 4px var(--color-ok);
 }
 
 @layer base {
@@ -1137,6 +1148,229 @@
     text-decoration-color: var(--color-fg);
   }
 
+  /*
+   * Pieces any demo can use: a tile the visitor toggles, the button at the
+   * foot of the device's screen, and the block that shows returned data.
+   */
+  .pick {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface-2);
+    transition:
+      transform 0.15s,
+      border-color 0.15s,
+      background-color 0.15s;
+  }
+  .pick:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-muted);
+  }
+  .pick[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface-2));
+  }
+  .device-foot {
+    padding: 12px;
+  }
+  .device-go {
+    width: 100%;
+    min-height: 44px;
+    padding: 13px;
+    border-radius: var(--radius-tile);
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .device-go[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .demo-raw {
+    margin-top: 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+  }
+  .demo-raw summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* The disclosure arrow, drawn here because a flex summary loses the browser's own. */
+  .demo-raw summary::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--color-muted);
+    border-bottom: 2px solid var(--color-muted);
+    transform: rotate(-45deg);
+  }
+  .demo-raw[open] summary::before {
+    transform: rotate(45deg);
+  }
+  .demo-raw summary::-webkit-details-marker {
+    display: none;
+  }
+  .demo-raw pre {
+    max-height: 220px;
+    margin: 0;
+    padding: 0 14px 14px;
+    overflow: auto;
+    /* No font-family here: the base styles already give every <pre> the --font-mono token. */
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  /* Kasep: ingredients to pick, the board they lie on, the scan, the recipes. */
+  .pantry {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pantry .pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 2px 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .pantry svg {
+    width: 40px;
+    max-width: 100%;
+    height: 40px;
+  }
+  .kasep-board {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 0 10px;
+    overflow: hidden;
+    border-radius: var(--radius-tile);
+    background: linear-gradient(160deg, var(--color-board), var(--color-board-dark));
+  }
+  .kasep-tray {
+    position: absolute;
+    inset: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kasep-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    border: 2px solid transparent;
+    border-radius: var(--radius-box);
+  }
+  .kasep-cell svg {
+    width: 68%;
+    height: 86%;
+    filter: drop-shadow(var(--shadow-item));
+  }
+  /* The name the scan gives what it found, on the corner of its box. */
+  .kasep-cell span {
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    max-width: 100%;
+    padding: 1px 6px;
+    overflow: hidden;
+    border-radius: calc(var(--radius-box) - 2px) 0;
+    background: var(--color-ok);
+    color: var(--color-ok-fg);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .kasep-cell[data-found] {
+    border-color: var(--color-ok);
+  }
+  .kasep-cell[data-found] span {
+    opacity: 1;
+  }
+  .kasep-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    color: var(--color-board-fg);
+    /* Large and bold: the dark end of the board gives this colour 3.4 : 1. */
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+  }
+  .kasep-scan {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background: var(--color-ok);
+    box-shadow: var(--shadow-scan);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .kasep-results {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 12px 4px;
+    /* A scroll container can shrink below its content, so a long list scrolls here and never pushes the photo button off the screen. */
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+  .kasep-results-title {
+    margin: 0 4px 2px;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .kasep-dish {
+    flex: none;
+    padding: 10px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface-2);
+    font-size: 0.75rem;
+  }
+  .kasep-dish b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    line-height: 1.2;
+  }
+  .kasep-dish p {
+    color: var(--color-muted);
+  }
+  .kasep-uses {
+    margin-top: 6px;
+    color: var(--color-ok);
+    font-weight: 600;
+  }
+  .kasep-needs {
+    color: var(--color-accent);
+  }
+
   /* Narrow desktops and tablets: the steps move under the controls and the device. */
   @media (max-width: 1280px) {
     .play {
@@ -1403,6 +1637,22 @@
   }
 }
 
+@keyframes kasep-sweep {
+  from {
+    top: 0;
+  }
+  to {
+    top: calc(100% - 3px);
+  }
+}
+
+@keyframes kasep-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @keyframes depth-in {
   from {
     opacity: 0;
@@ -1426,6 +1676,15 @@
   }
   .teaser-go[data-pinged] {
     animation: teaser-pop 0.55s ease-out 2;
+  }
+
+  /* Kasep: the scan line sweeps the board while it looks; each recipe rises in. */
+  .kasep-board[data-busy] .kasep-scan {
+    opacity: 1;
+    animation: kasep-sweep 1.3s ease-in-out infinite alternate;
+  }
+  .kasep-dish {
+    animation: kasep-rise 0.35s both;
   }
 
   @supports (animation-timeline: view()) {
@@ -1471,8 +1730,12 @@
   }
   .steps li,
   .teaser,
-  .teaser-go svg {
+  .teaser-go svg,
+  .pick {
     transition: none;
+  }
+  .pick:hover {
+    transform: none;
   }
   .teaser:hover,
   .teaser:hover .teaser-go svg {
