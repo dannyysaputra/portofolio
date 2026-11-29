@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import Link from "next/link";
 import Shell from "@/components/shell/Shell";
 import SectionSpy from "@/components/shell/SectionSpy";
@@ -20,11 +20,17 @@ export async function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: { params: Promise<{ slug: string }> },
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
   if (!project) return { title: storyCopy.notFoundTitle };
 
+  // A page's own openGraph and twitter replace the layout's whole objects,
+  // so the social image from app/opengraph-image.tsx is carried over by hand.
+  const inherited = await parent;
   const title = `${project.title}: ${project.resultHeadline}`;
   return {
     title,
@@ -35,6 +41,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: project.summary,
       type: "article",
       url: `/projects/${project.slug}`,
+      images: inherited.openGraph?.images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: project.summary,
+      images: inherited.twitter?.images,
     },
   };
 }
