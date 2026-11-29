@@ -35,11 +35,19 @@ export default function DotField({ total, lit, seed }: { total: number; lit: num
   const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, assumeReducedMotion);
 
   // "full": every dot at full strength, with transitions off. "narrowed": the result.
-  const [phase, setPhase] = useState<"full" | "narrowed">("narrowed");
+  // `run` counts replays. Each press is a new run, so the effect below starts
+  // again even when the field already reads "full", and a narrow asked for by
+  // an earlier run is dropped instead of landing on a newer one. (Without the
+  // count, a press between a run's last frame asking to narrow and React
+  // drawing it folded both into "full", and the field stayed full for good.)
+  const [{ phase, run }, setField] = useState<{ phase: "full" | "narrowed"; run: number }>({
+    phase: "narrowed",
+    run: 0,
+  });
 
   // A press in the middle of a run starts over: the field snaps back to full
   // from wherever the fade had got to.
-  const replay = useCallback(() => setPhase("full"), []);
+  const replay = useCallback(() => setField((field) => ({ phase: "full", run: field.run + 1 })), []);
 
   // Two frames after the full field is painted, narrow it down; the browser
   // then animates from one to the other.
@@ -47,13 +55,15 @@ export default function DotField({ total, lit, seed }: { total: number; lit: num
     if (phase !== "full") return;
     let second = 0;
     const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => setPhase("narrowed"));
+      second = requestAnimationFrame(() =>
+        setField((field) => (field.run === run ? { phase: "narrowed", run } : field)),
+      );
     });
     return () => {
       cancelAnimationFrame(first);
       cancelAnimationFrame(second);
     };
-  }, [phase]);
+  }, [phase, run]);
 
   const field = useRef<HTMLDivElement>(null);
   const playedOnSight = useRef(false);

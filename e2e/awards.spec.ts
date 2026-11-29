@@ -184,6 +184,50 @@ test("Replay starts from a full field and narrows it down again", async ({ page 
   await expect(page.locator(lit)).toHaveCount(13);
 });
 
+// The cause of the old flake on "650 dots, 13 lit": a press that lands after
+// the second frame has asked to narrow the field, but before React has drawn
+// that, left the field full forever (0 lit). This makes that press happen on
+// purpose: right after the nested frame callback that ends a run.
+test("a press just as a run narrows the field still ends with 13 lit", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { pressAtNarrow: boolean; pressed: number };
+    w.pressAtNarrow = false;
+    w.pressed = 0;
+    const original = window.requestAnimationFrame.bind(window);
+    let depth = 0;
+    window.requestAnimationFrame = (callback) => {
+      const nested = depth > 0;
+      return original((time) => {
+        depth++;
+        try {
+          callback(time);
+        } finally {
+          depth--;
+        }
+        const field = document.querySelector("#awards [data-dots]");
+        if (nested && w.pressAtNarrow && field?.getAttribute("data-phase") === "full") {
+          w.pressAtNarrow = false;
+          w.pressed++;
+          [...document.querySelectorAll<HTMLButtonElement>("#awards button")]
+            .find((button) => button.textContent === "Replay")
+            ?.click();
+        }
+      });
+    };
+  });
+  await page.goto("/");
+  const button = page.locator("#awards").getByRole("button", { name: "Replay" });
+  await button.scrollIntoViewIfNeeded();
+  // Let the replay that scrolling into view starts run out first.
+  await expect.poll(() => bright(page), { timeout: 6000 }).toBe(13);
+  await page.evaluate(() => ((window as unknown as { pressAtNarrow: boolean }).pressAtNarrow = true));
+  await button.click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { pressed: number }).pressed)).toBe(1);
+  await expect(page.locator("#awards [data-dots]")).toHaveAttribute("data-phase", "narrowed");
+  await expect(page.locator(lit)).toHaveCount(13);
+  await expect.poll(() => bright(page), { timeout: 6000 }).toBe(13);
+});
+
 test("the dots replay once when they first scroll into view", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#awards").getByRole("button", { name: "Replay" })).toBeAttached();

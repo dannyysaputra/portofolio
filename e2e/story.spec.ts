@@ -28,6 +28,35 @@ test("the Kasep story has every part", async ({ page }) => {
   await expect(page.locator("[data-result-label]")).toHaveText(["Live", "Real time", "One step"]);
   await expect(page.getByAltText(/Screenshot of the live Kasep app/)).toBeVisible();
 });
+// Beyond the plan's tests (phase 4 review): the frame shows only the phone in
+// a wide screenshot, so the picture is drawn far wider than the frame. The
+// file the browser picks must be at least that wide, or the phone is blurred.
+for (const width of [1440, 390]) {
+  test(`the Kasep screenshot is sharp at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/projects/kasep");
+    const img = page.locator("[data-shot] img");
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+    const { natural, drawn } = await img.evaluate(async (el: HTMLImageElement) => {
+      const box = el.getBoundingClientRect();
+      // naturalWidth of a srcset image is scaled by its `sizes`, so load the
+      // chosen file on its own to get its real width in pixels.
+      const file = new Image();
+      file.src = el.currentSrc;
+      await file.decode();
+      return {
+        natural: file.naturalWidth,
+        // object-fit: cover fills the frame's height; the scale transform is in the box already.
+        drawn: ((box.height * file.naturalWidth) / file.naturalHeight) * devicePixelRatio,
+      };
+    });
+    // The pattern can miss: the picture really is drawn much wider than the 190px frame.
+    expect(drawn).toBeGreaterThan(400);
+    expect(natural).toBeGreaterThanOrEqual(Math.floor(drawn));
+  });
+}
+
 test("a story with less data shows fewer parts", async ({ page }) => {
   await page.goto("/projects/lead-discovery-automation");
   await expect(page.locator("main h2")).toHaveText(["The problem", "How it works", "Results"]);
