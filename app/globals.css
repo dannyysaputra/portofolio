@@ -1454,13 +1454,15 @@
     font-size: 0.84375rem;
     font-weight: 600;
   }
-  .cvs {
+  .cvs,
+  .briefs {
     display: flex;
     flex-direction: column;
     gap: 8px;
     padding: 2px 10px;
   }
-  .cv {
+  .cv,
+  .brief {
     padding: 10px 12px;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-tile);
@@ -1472,7 +1474,8 @@
     align-items: baseline;
     gap: 10px;
   }
-  .cv-head b {
+  .cv-head b,
+  .brief > b {
     font-family: var(--font-display);
     font-size: 1.03125rem;
   }
@@ -1521,9 +1524,85 @@
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
-  /* No mouse: the requirement pills grow to a thumb-sized target. */
+
+  /*
+   * Lead discovery: the companies to look up, each with its status, then a
+   * brief per company (it shares the CV card above) with Contact and Skip.
+   */
+  .cos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cos .pick {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    font-size: 0.84375rem;
+    font-weight: 600;
+    text-align: left;
+  }
+  .cos .pick small {
+    flex: none;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .briefs-blank {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+  .brief > b {
+    display: block;
+  }
+  .brief dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 10px;
+    margin-top: 6px;
+    font-size: 0.78125rem;
+  }
+  .brief dt {
+    color: var(--color-muted);
+  }
+  .acts {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .acts button {
+    padding: 3px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    font-size: 0.78125rem;
+    font-weight: 600;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  .acts button[data-decision="yes"][aria-pressed="true"] {
+    border-color: var(--color-ok);
+    background: var(--color-ok);
+    color: var(--color-ok-fg);
+  }
+  .acts button[data-decision="no"][aria-pressed="true"] {
+    border-color: var(--color-muted);
+    background: var(--color-muted);
+    color: var(--color-bg);
+  }
+
+  /* No mouse: the requirement pills, the companies and the review buttons grow to a thumb-sized target. */
   @media (pointer: coarse) {
-    .reqs .pick {
+    .reqs .pick,
+    .cos .pick,
+    .acts button {
       min-height: 44px;
     }
   }
@@ -1699,7 +1778,9 @@
     .replay {
       min-height: 44px;
     }
-    .reqs .pick {
+    .reqs .pick,
+    .cos .pick,
+    .acts button {
       min-height: 44px;
     }
     .dock {
@@ -1852,6 +1933,10 @@
   .kasep-dish {
     animation: kasep-rise 0.35s both;
   }
+  /* Lead discovery: each brief rises in the same way as it is written. */
+  .brief {
+    animation: kasep-rise 0.35s both;
+  }
 
   /* Arabicara: the bars beat while the word plays, every other one a little later. */
   .arabicara-wave[data-wave="playing"] span {
@@ -1912,7 +1997,8 @@
     transform: none;
   }
   .arabicara-wave span,
-  .meter i {
+  .meter i,
+  .acts button {
     transition: none;
   }
   .teaser:hover,

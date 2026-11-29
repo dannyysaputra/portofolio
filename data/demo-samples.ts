@@ -158,6 +158,43 @@ export const COMPANIES: { name: string; does: string; note: string }[] = [
   },
 ];
 
+/** Every line the Lead discovery demo shows besides the sample companies above. */
+export const leadsCopy = {
+  title: "Research briefs",
+  status: {
+    idle: (count: number) => `${count} to look up`,
+    progress: (done: number, total: number) => `${done} of ${total} done`,
+  },
+  /** What each company in the list says about itself. */
+  company: {
+    waiting: "Waiting",
+    reading: "Reading...",
+    done: "Done",
+    out: "Left out",
+  },
+  button: {
+    idle: "Run research",
+    busy: "Researching...",
+    done: "Run again",
+  },
+  blank: "No briefs yet. Run the research to fill this list.",
+  noCompanies: "Keep at least one company in.",
+  collecting: "Collecting the list...",
+  collected: (count: number) => `${count} ${count === 1 ? "company" : "companies"} collected.`,
+  readingAbout: (name: string) => `Reading about: ${name}`,
+  writing: (n: number, total: number) => `Writing brief ${n} of ${total}...`,
+  gathered: (count: number) => `Public information gathered for ${count}.`,
+  written: (count: number) => `${count} ${count === 1 ? "brief" : "briefs"} written in the same format.`,
+  yourTurn: "Your turn: mark each brief as contact or skip.",
+  whatTheyDo: "What they do",
+  worthKnowing: "Worth knowing",
+  contact: "Contact",
+  skip: "Skip",
+  reviewed: (count: number, total: number) => `${count} of ${total} reviewed.`,
+  allReviewed: (total: number, contact: number, skipped: number) =>
+    `All ${total} reviewed: ${contact} to contact, ${skipped} skipped.`,
+};
+
 // Payments. Money is integer cents.
 export const PRODUCTS: Product[] = [
   { name: "Monthly subscription", cents: 1200, subscription: true },
