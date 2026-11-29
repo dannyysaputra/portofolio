@@ -31,11 +31,37 @@ const holdReveals = () => {
   }
 };
 
-export const test = base.extend<{ reveals: boolean; revealSwitch: void }>({
+/**
+ * The 3D cloud (components/backdrop) is kept asleep unless a test asks for it
+ * with `test.use({ cloud: true })`. Almost every test moves the mouse, clicks
+ * or scrolls, which wakes the cloud; headless Chromium draws it in software
+ * (SwiftShader, "GPU stall due to ReadPixels" in the browser log), and with
+ * every worker drawing up to 1900 points each frame the suite slowed by half
+ * to several times over, and timing-sensitive tests (the awards Replay
+ * polls) failed. Measured with the same build and workers: 3.1 minutes and a
+ * failure with the cloud awake everywhere, 2.5 minutes and green asleep.
+ * The switch goes through the site's own gate: it reports save-data, which
+ * canRender3D() already refuses, so nothing in the site changes for tests and
+ * three.js is never fetched. e2e/backdrop.spec.ts runs with the cloud on and
+ * checks that this switch really keeps it asleep.
+ */
+const sleepCloud = () => {
+  Object.defineProperty(Navigator.prototype, "connection", {
+    configurable: true,
+    get: () => ({ saveData: true }),
+  });
+};
+
+type Options = { reveals: boolean; cloud: boolean };
+const initScripts = ({ reveals, cloud }: Options) => [...(reveals ? [] : [holdReveals]), ...(cloud ? [] : [sleepCloud])];
+
+export const test = base.extend<Options & { testSwitches: void }>({
   reveals: [false, { option: true }],
-  revealSwitch: [
-    async ({ browser, reveals }, provide) => {
-      if (reveals) {
+  cloud: [false, { option: true }],
+  testSwitches: [
+    async ({ browser, reveals, cloud }, provide) => {
+      const scripts = initScripts({ reveals, cloud });
+      if (scripts.length === 0) {
         await provide();
         return;
       }
@@ -43,7 +69,7 @@ export const test = base.extend<{ reveals: boolean; revealSwitch: void }>({
       const newContext = browser.newContext.bind(browser);
       browser.newContext = async (options) => {
         const context = await newContext(options);
-        await context.addInitScript(holdReveals);
+        for (const script of scripts) await context.addInitScript(script);
         return context;
       };
       try {
@@ -54,8 +80,8 @@ export const test = base.extend<{ reveals: boolean; revealSwitch: void }>({
     },
     { auto: true },
   ],
-  context: async ({ context, reveals }, provide) => {
-    if (!reveals) await context.addInitScript(holdReveals);
+  context: async ({ context, reveals, cloud }, provide) => {
+    for (const script of initScripts({ reveals, cloud })) await context.addInitScript(script);
     await provide(context);
   },
   page: async ({ page }, provide) => {

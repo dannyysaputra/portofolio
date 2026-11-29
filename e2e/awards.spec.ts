@@ -12,6 +12,33 @@ const columns = (page: Page) =>
 const bright = (page: Page) =>
   page.locator(dots).evaluateAll((all) => all.filter((dot) => Number(getComputedStyle(dot).opacity) > 0.5).length);
 
+/**
+ * Runs `act`, then expects that in some frame afterwards nearly the whole
+ * field was at full strength (a replay's start). The count is taken in the
+ * page on every frame: the full field shows for as little as two frames, and
+ * polling from the test missed it when the machine was busy (one round trip
+ * over 650 dots can take longer than the window).
+ */
+async function expectFullField(page: Page, act: () => Promise<unknown>, timeout = 1500) {
+  await page.evaluate(() => {
+    const w = window as unknown as { peak: number; watching: boolean };
+    w.peak = 0;
+    w.watching = true;
+    const tick = () => {
+      if (!w.watching) return;
+      const all = [...document.querySelectorAll("#awards [data-dot]")];
+      w.peak = Math.max(w.peak, all.filter((dot) => Number(getComputedStyle(dot).opacity) > 0.5).length);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await act();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { peak: number }).peak), { timeout })
+    .toBeGreaterThan(300);
+  await page.evaluate(() => ((window as unknown as { watching: boolean }).watching = false));
+}
+
 /** Dots that have turned brass: the finalists, once they have lit up. */
 const brass = (page: Page) =>
   page.locator(dots).evaluateAll((all) => {
@@ -164,13 +191,16 @@ test("the lit dots are brass and the rest are dimmed", async ({ page }) => {
 });
 
 test("Replay starts from a full field and narrows it down again", async ({ page }) => {
+  // Its own waits add up to about 25s of the default 30s, so on a busy machine
+  // the test ran out of time while every check was still passing. Same checks,
+  // more time.
+  test.slow();
   await page.goto("/");
   const button = page.locator("#awards").getByRole("button", { name: "Replay" });
   await button.scrollIntoViewIfNeeded();
   // Let the replay that scrolling into view starts run out first.
   await expect.poll(() => bright(page), { timeout: 6000 }).toBe(13);
-  await button.click();
-  await expect.poll(() => bright(page), { intervals: [20], timeout: 1500 }).toBeGreaterThan(300);
+  await expectFullField(page, () => button.click());
   // The finalists start unlit like everyone else, and light up last.
   expect(await brass(page)).toBe(0);
   await expect.poll(() => bright(page), { timeout: 6000 }).toBe(13);
@@ -178,8 +208,7 @@ test("Replay starts from a full field and narrows it down again", async ({ page 
   // A second press in the middle of a run starts over instead of breaking it.
   await button.click();
   await page.waitForTimeout(400);
-  await button.click();
-  await expect.poll(() => bright(page), { intervals: [20], timeout: 1500 }).toBeGreaterThan(300);
+  await expectFullField(page, () => button.click());
   await expect.poll(() => bright(page), { timeout: 6000 }).toBe(13);
   await expect(page.locator(lit)).toHaveCount(13);
 });
@@ -233,8 +262,7 @@ test("the dots replay once when they first scroll into view", async ({ page }) =
   await expect(page.locator("#awards").getByRole("button", { name: "Replay" })).toBeAttached();
   // Out of view, nothing has run.
   expect(await bright(page)).toBe(13);
-  await page.locator("#awards [data-dots]").scrollIntoViewIfNeeded();
-  await expect.poll(() => bright(page), { intervals: [20], timeout: 2000 }).toBeGreaterThan(300);
+  await expectFullField(page, () => page.locator("#awards [data-dots]").scrollIntoViewIfNeeded(), 2000);
   await expect.poll(() => bright(page), { timeout: 6000 }).toBe(13);
 
   await page.evaluate(() => window.scrollTo(0, 0));

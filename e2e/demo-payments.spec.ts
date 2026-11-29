@@ -63,6 +63,22 @@ async function openPayments(page: Page) {
   await expect(products(page)).toHaveCount(3);
 }
 
+/**
+ * Waits until nothing in the demo is mid-animation: a new ledger line fades in
+ * over 0.35s (kasep-rise), and the accessibility check would read its colours
+ * half-faded. Endless animations are left alone; none of them fades text.
+ */
+async function settled(page: Page) {
+  await page.locator(demo).evaluate((el) =>
+    Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+}
+
 /** Stops the page's timers before it loads; only `page.clock.runFor` moves them. Call before `home()`. */
 async function stopClock(page: Page) {
   await page.clock.install();
@@ -366,11 +382,13 @@ test("the status is announced, and the demo passes the accessibility check befor
   await home(page);
   await openPayments(page);
   await expect(status(page)).toHaveAttribute("role", "status");
+  await settled(page);
   const before = await new AxeBuilder({ page }).include(demo).analyze();
   expect(before.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
   await expect(tiles(page)).toHaveText(["1", "1", "$8.40"], { timeout: 6000 });
   await product(page, "Yearly subscription").click();
   await expect(tiles(page)).toHaveText(["2", "2", "$75.60"], { timeout: 6000 });
+  await settled(page);
   const after = await new AxeBuilder({ page }).include(demo).analyze();
   expect(after.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
 });
