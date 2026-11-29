@@ -1914,6 +1914,381 @@
     }
   }
 
+  /*
+   * Story pages (components/story, app/projects/[slug]). The same shell as
+   * the home page: the side menu lists this story's parts and every story,
+   * and the opening mirrors About with a poster in the portrait frame.
+   */
+  .rail-back {
+    align-self: flex-start;
+    padding: 6px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .rail-back:hover {
+    border-color: var(--color-muted);
+  }
+  .rail-label {
+    margin-bottom: 8px;
+    color: var(--color-muted);
+  }
+  .rail nav a[aria-current="page"] {
+    color: var(--color-fg);
+    background: var(--color-surface);
+  }
+  .dock a.dock-main {
+    color: var(--color-accent-fg);
+    background: var(--color-accent);
+  }
+
+  .shell-main > section.story-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 30px 48px;
+    align-items: center;
+  }
+  .story-hero .glance {
+    grid-column: 1 / -1;
+  }
+  .story-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin-bottom: 12px;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+  .story-crumb a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .story-crumb a:hover {
+    color: var(--color-accent-hover);
+  }
+  .story-what {
+    margin-top: 12px;
+    font-size: 1.03125rem;
+    color: var(--color-muted);
+  }
+  .story-result {
+    margin-top: 8px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.375rem, 3vw, 2.125rem);
+    line-height: 1.1;
+    color: var(--color-accent);
+  }
+  .story-lede {
+    max-width: 60ch;
+    margin-top: 12px;
+    font-size: 1.03125rem;
+    color: var(--color-muted);
+  }
+  .story-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .story-hero .story-btns {
+    margin-top: 22px;
+  }
+  .story-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    color: var(--color-fg);
+    font-weight: 700;
+  }
+  .story-btn:hover {
+    border-color: var(--color-muted);
+  }
+  .story-btn-main {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+  }
+  .story-btn-main:hover {
+    border-color: var(--color-accent-hover);
+    background: var(--color-accent-hover);
+  }
+
+  /* The poster in the portrait frame. Sizes follow the card's own width. */
+  .poster {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 4 / 5;
+    padding: 26px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: linear-gradient(160deg, var(--color-surface-2), var(--color-surface) 65%);
+    box-shadow: var(--shadow-frame);
+  }
+  .poster > small {
+    color: var(--color-muted);
+  }
+  .poster-big {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 34cqw;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+  .poster-big.sm {
+    font-size: 19cqw;
+  }
+  .poster-cap {
+    margin-top: 4cqw;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 6.4cqw;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .poster-trail {
+    display: flex;
+    align-items: center;
+  }
+  .poster-trail i {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+    background: var(--color-bg);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 700;
+  }
+  .poster-trail i:last-child {
+    border-color: var(--color-ok);
+    background: var(--color-ok);
+    color: var(--color-ok-fg);
+  }
+  .poster-trail b {
+    flex: 1;
+    height: 1px;
+    background: var(--color-line);
+  }
+  .poster ~ .portrait-tag-a {
+    bottom: 92px;
+  }
+
+  .story-part {
+    gap: 24px;
+  }
+  .story-sub {
+    max-width: 60ch;
+    margin-top: 8px;
+    font-size: 1rem;
+    color: var(--color-muted);
+  }
+
+  /* Two panes: the lit one has the brass edge. */
+  .story-ba {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .story-ba > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(18px, 2.2vw, 28px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    color: var(--color-muted);
+  }
+  .story-ba p {
+    font-size: 1.03125rem;
+    line-height: 1.6;
+  }
+  .story-ba > div[data-lit] {
+    border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-line));
+    background: var(--color-surface);
+    color: var(--color-fg);
+  }
+  .story-ba > div[data-lit] small {
+    color: var(--color-accent);
+  }
+  .dot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.96875rem;
+    line-height: 1.5;
+  }
+  .dot-list li {
+    position: relative;
+    padding-left: 20px;
+  }
+  .dot-list li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.6em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .story-wins {
+    margin-top: 0;
+  }
+  .story-wins .win p {
+    margin-top: 2px;
+    font-size: 0.9375rem;
+    color: var(--color-fg);
+  }
+
+  /* A wide card: the screenshot beside its words, the lesson beside the next steps. */
+  .story-feat {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: 28px;
+    align-items: center;
+    padding: clamp(18px, 2.4vw, 30px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .story-shot-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .story-feat-even {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: start;
+  }
+  .story-feat-label {
+    margin-bottom: 8px;
+    color: var(--color-muted);
+  }
+  .story-feat-title {
+    margin-top: 12px;
+    font-size: 1.4375rem;
+    line-height: 1.2;
+  }
+  /* The screenshot is wide; the frame shows only the phone in it. */
+  .story-shot {
+    position: relative;
+    width: 190px;
+    aspect-ratio: 415 / 860;
+    overflow: hidden;
+    border: 2px solid var(--color-device);
+    border-radius: var(--radius-phone-screen);
+  }
+  .story-shot-img {
+    object-fit: cover;
+    object-position: 51.5% 50%;
+    transform: scale(1.13);
+  }
+  .story-quote {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.375rem, 2.6vw, 1.9375rem);
+    line-height: 1.25;
+    color: var(--color-fg);
+    text-wrap: balance;
+  }
+
+  /* The way on to the next story: one link. */
+  .next-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 28px;
+    align-items: center;
+    padding: clamp(18px, 2.4vw, 30px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    transition:
+      border-color 150ms,
+      transform 150ms;
+  }
+  .next-card:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+  .next-card small {
+    display: block;
+    color: var(--color-accent);
+  }
+  .next-card b {
+    display: block;
+    margin: 4px 0 6px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.1;
+  }
+  .next-card-pitch {
+    display: block;
+    max-width: 56ch;
+    color: var(--color-muted);
+  }
+  .next-card em {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 800;
+    font-size: clamp(2.125rem, 5vw, 4rem);
+    line-height: 1;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  /* No mouse: the way back and the crumb link grow to a thumb-sized target. */
+  @media (pointer: coarse) {
+    .rail-back,
+    .story-crumb a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .shell-main > section.story-hero,
+    .story-ba,
+    .story-feat,
+    .story-shot-row,
+    .story-feat-even {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .story-hero .portrait {
+      margin-bottom: 16px;
+    }
+    .poster {
+      aspect-ratio: 1;
+      padding: 20px;
+    }
+    .poster ~ .portrait-tag-a {
+      bottom: -28px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .next-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   /* Reading progress: fills left to right on a scroll timeline, empty without one. */
   .progress-bar {
     position: fixed;
@@ -2110,6 +2485,12 @@
   }
   .teaser:hover,
   .teaser:hover .teaser-go svg {
+    transform: none;
+  }
+  .next-card {
+    transition: none;
+  }
+  .next-card:hover {
     transform: none;
   }
 }

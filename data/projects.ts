@@ -28,7 +28,8 @@ export type Showcase = {
   cap: string;
   /** One short label per entry in `results`. */
   resultLabels: [string, string, string];
-  shot?: { src: string; alt: string };
+  /** A real screenshot for the story's results, with the line under it. */
+  shot?: { src: string; alt: string; caption: string };
 };
 
 export type Project = {
@@ -153,6 +154,7 @@ export const projects: Project[] = [
       shot: {
         src: "/projek_kasep.png",
         alt: "Screenshot of the live Kasep app on a phone, showing a daily meal list with calories and AI-recommended recipes.",
+        caption: "A screenshot from the deployed app: a daily meal list with calories and AI-recommended recipes.",
       },
     },
   },
@@ -507,3 +509,41 @@ export const storyParts = {
 } as const;
 
 export const insideCopy = { lead: "Inside: ", last: "and " };
+
+/** The words on a story page that are the same for every project. */
+export const storyCopy = {
+  /** Where "Portfolio" and "Back to the portfolio" lead: the project tabs on the home page. */
+  portfolioHref: "/#projects",
+  backToPortfolio: "Back to the portfolio",
+  inThisStory: "In this story",
+  /** Accessible name of the menu of parts. */
+  partsNavLabel: "Story sections",
+  allStories: "All stories",
+  crumbHome: "Portfolio",
+  crumbHere: "Project story",
+  tryDemo: "Try the demo",
+  nextStoryLead: "Next story: ",
+  tiles: {
+    year: "project year",
+    solo: "built on my own",
+    team: "built as part of a team",
+    steps: "steps from input to result",
+    stack: "tools in the stack",
+  },
+  soloTag: "Solo build",
+  teamTag: "Team project",
+  problemBefore: "Before",
+  problemBuilt: "What I built",
+  howSub: "Each step in plain words, with the technology behind it.",
+  shotLabel: "The real app",
+  shotTitle: "This one is live",
+  choicesSub: "What I chose, and what each choice cost.",
+  chose: "What I chose",
+  cost: "What it cost",
+  nextSteps: "Next steps",
+  nextStory: "Next story",
+  tryNamedDemo: (tab: string) => `Try the ${tab} demo`,
+  /** The phone bar; `label` is its accessible name. */
+  dock: { label: "Story", portfolio: "Portfolio", demo: "Try the demo", next: "Next story" },
+  notFoundTitle: "Story not found",
+};
