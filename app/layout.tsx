@@ -1,25 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import PageContainer from "@/components/layout/PageContainer";
+import ProgressBar from "@/components/shell/ProgressBar";
 import ClickTracker from "@/components/analytics/ClickTracker";
+import Backdrop from "@/components/backdrop/Backdrop";
 import { profile } from "@/data/profile";
+import { skipLinkLabel } from "@/data/sections";
+import { earlyInteractionScript } from "@/lib/early-interaction";
 
-const serif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
-
-const sans = Geist({
-  variable: "--font-geist",
+// Plus Jakarta Sans: designed in Indonesia by Tokotype for Jakarta's city identity.
+// Chosen for brand fit (a Bandung-based engineer), warmth, and readability for
+// non-technical readers. See DESIGN.md > Type.
+const sans = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
   display: "swap",
 });
 
-const mono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Bricolage Grotesque: the display face for headings and result numbers.
+// See DESIGN.md > Type.
+const display = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
   display: "swap",
 });
@@ -32,26 +33,24 @@ export const metadata: Metadata = {
     default: siteTitle,
     template: `%s | ${profile.name}`,
   },
-  description: profile.positioning,
+  description: profile.intro,
   openGraph: {
     title: siteTitle,
-    description: profile.positioning,
+    description: profile.intro,
     url: "/",
     siteName: profile.name,
     type: "website",
     locale: "en_US",
-    images: [profile.ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
-    description: profile.positioning,
-    images: [profile.ogImage.url],
+    description: profile.intro,
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0e0d0b",
+  themeColor: "#0f1a2e",
   colorScheme: "dark",
 };
 
@@ -67,7 +66,7 @@ export default function RootLayout({
     "jobTitle": profile.role,
     "url": profile.siteUrl,
     "sameAs": [profile.github, profile.linkedin],
-    "description": profile.positioning,
+    "description": profile.intro,
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Bandung",
@@ -77,13 +76,23 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${display.variable}`}>
       <body>
+        {/* Records an interaction that lands before hydration, for the 3D backdrop's loader. */}
+        <script dangerouslySetInnerHTML={{ __html: earlyInteractionScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <PageContainer>{children}</PageContainer>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[var(--radius-control)] focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg"
+        >
+          {skipLinkLabel}
+        </a>
+        <ProgressBar />
+        <Backdrop />
+        {children}
         <ClickTracker />
       </body>
     </html>

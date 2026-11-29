@@ -2,25 +2,54 @@
 
 /* Design tokens. See DESIGN.md before adding or changing anything here. */
 @theme {
-  --color-bg: #0e0d0b;
-  --color-surface: #171512;
-  --color-surface-2: #1f1d19;
-  --color-line: #2e2b26;
-  --color-line-strong: #4a453d;
-  --color-fg: #ece6da;
-  --color-muted: #a59e91;
-  --color-subtle: #8a8378;
-  --color-accent: #ff5b1f;
-  --color-accent-hover: #ff7240;
-  --color-accent-fg: #0e0d0b;
+  --color-bg: #0f1a2e;
+  --color-surface: #16243f;
+  --color-surface-2: #1d2f52;
+  --color-line: #2c3d61;
+  --color-line-strong: #33456d;
+  --color-fg: #f1ead9;
+  --color-muted: #a3b3cf;
+  --color-accent: #d9a441;
+  --color-accent-hover: #e3b253;
+  --color-accent-fg: #1b1405;
+  --color-ok: #7bd6a0;
+  --color-ok-fg: #06240f;
+  --color-device: #0a1220;
+  --color-screen: #101b31;
+  /* The wooden cutting board in the Kasep demo, and the words written on it. */
+  --color-board: #b78a55;
+  --color-board-dark: #94693a;
+  --color-board-fg: #2c1c08;
 
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), system-ui, sans-serif;
+  /* Only where a demo shows the data it returned. */
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
 
-  --radius-tag: 2px;
-  --radius-control: 6px;
-  --radius-card: 10px;
+  --radius-tag: 999px;
+  --radius-control: 999px;
+  --radius-tile: 14px;
+  --radius-card: 20px;
+  /* The phone frame around a demo, and the screen inside it. */
+  --radius-phone: 34px;
+  --radius-phone-screen: 26px;
+  /* The box a scan draws around something it has found. */
+  --radius-box: 8px;
+
+  /* Drop shadows. Allowed only where DESIGN.md > Shape and depth lists them. */
+  --shadow-frame: 0 40px 70px -30px rgb(0 0 0 / 0.8);
+  --shadow-float: 0 16px 30px -12px rgb(0 0 0 / 0.7);
+  /* Brass light around the lit timeline bar, and the ring around the slider thumb. */
+  --shadow-glow: 0 0 16px -2px var(--color-accent);
+  --shadow-ring: 0 0 0 4px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  /* Brass light around a lit dot in the awards dot field. */
+  --shadow-dot: 0 0 7px var(--color-accent);
+  /* Under a demo's device frame, and brass light under the story teaser on hover. */
+  --shadow-device: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  --shadow-teaser: 0 18px 40px -22px var(--color-accent);
+  /* On a demo's screen: under an ingredient lying on the board, and the glow of the scan line. */
+  --shadow-item: 0 6px 5px rgb(0 0 0 / 0.35);
+  --shadow-scan: 0 0 18px 4px var(--color-ok);
 }
 
 @layer base {
@@ -28,15 +57,20 @@
     color-scheme: dark;
   }
 
-  /* Keep keyboard-focused elements clear of the sticky mobile CTA bar. */
-  @media (max-width: 639px) {
-    html {
-      scroll-padding-bottom: 5.5rem;
-    }
-  }
-
   html {
-    background-color: var(--color-bg);
+    /*
+     * Indigo ground plus the page glow: one soft brass light from the top
+     * right. It sits on the root so it covers the whole canvas; on `body` it
+     * would stop with a hard edge on a short page. See DESIGN.md > Shape and depth.
+     */
+    background:
+      radial-gradient(
+          1100px 560px at 88% -8%,
+          color-mix(in srgb, var(--color-accent) 14%, transparent),
+          transparent 62%
+        )
+        no-repeat,
+      var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -50,6 +84,23 @@
     overflow-x: clip;
   }
 
+  /*
+   * With overflow set on the root too, body's clip is no longer handed to the
+   * viewport (where it only hides the scrollbar) and really clips. A scroll
+   * reveal mid-tilt is wider than its box; this keeps it from widening the
+   * page, as `.app { overflow-x: clip }` does in the prototype.
+   */
+  html {
+    overflow-x: clip;
+  }
+
+  /* Every heading speaks in the display face, with or without a type class. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
   ::selection {
     background-color: var(--color-accent);
     color: var(--color-accent-fg);
@@ -59,6 +110,18 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
     border-radius: 2px;
+  }
+
+  /* anti-slop R-39: every enabled control shows a pointer. */
+  a[href],
+  button:not(:disabled),
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
 
   summary {
@@ -83,27 +146,28 @@
   }
 
   .type-display {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: clamp(2.75rem, 7vw, 5.75rem);
-    line-height: 1;
-    letter-spacing: -0.01em;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.25rem, 5.2vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
   .type-title {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: clamp(2.25rem, 4.6vw, 3.5rem);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.875rem, 4vw, 2.875rem);
     line-height: 1.05;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
   .type-heading {
-    font-size: 1.25rem;
-    line-height: 1.3;
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-size: 1.3125rem;
+    line-height: 1.2;
+    font-weight: 700;
   }
 
   .type-small {
@@ -111,21 +175,2237 @@
     line-height: 1.55;
   }
 
+  /* Small uppercase label, body face. Approved with the prototype (plan C0). */
   .type-label {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
     line-height: 1.4;
-    font-weight: 500;
-    letter-spacing: 0.08em;
+    font-weight: 700;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
   }
 
   .type-number {
-    font-family: var(--font-mono);
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-weight: 800;
     font-size: clamp(2.25rem, 4vw, 3rem);
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * Page shell (components/shell). Side menu beside the content above 900px,
+   * bottom bar at 900px and below.
+   */
+  .shell {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-block: 28px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .shell-main {
+    display: flex;
+    flex-direction: column;
+    gap: 88px;
+    min-width: 0;
+  }
+  .shell-main > section {
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 20px;
+  }
+
+  /* About: words beside the portrait, the five numbers across the bottom. */
+  .shell-main > section.about {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 30px 48px;
+    align-items: center;
+  }
+  .about h1 em {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .about-hi {
+    margin-bottom: 12px;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-muted);
+  }
+  .about-hi b {
+    font-weight: inherit;
+    color: var(--color-fg);
+  }
+  .about .glance {
+    grid-column: 1 / -1;
+  }
+
+  /* Big numbers with a line under each (components/home/Glance.tsx). */
+  .glance {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .glance-tile {
+    flex: 1 1 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .glance-tile b {
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+  a.glance-tile {
+    transition:
+      border-color 150ms,
+      transform 150ms;
+  }
+  a.glance-tile:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+
+  /*
+   * The tilting frame (components/home/Portrait.tsx). The frame keeps its
+   * children in 3D so the outline sits behind and the tags float in front.
+   */
+  .portrait {
+    width: 100%;
+    max-width: 400px;
+    justify-self: end;
+  }
+  .portrait-pin {
+    position: relative;
+    transform-style: preserve-3d;
+  }
+  .portrait-pin::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-card);
+    transform: translate3d(16px, 16px, -40px);
+  }
+  .portrait-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 55% 18%;
+    border-radius: var(--radius-card);
+    background: var(--color-surface-2);
+    box-shadow: var(--shadow-frame);
+  }
+  .portrait-tag {
+    position: absolute;
+    padding: 8px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-device);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    transform: translateZ(50px);
+    box-shadow: var(--shadow-float);
+  }
+  .portrait-tag small {
+    display: block;
+    font-size: inherit;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+  .portrait-tag-a {
+    left: -22px;
+    bottom: 54px;
+  }
+  .portrait-tag-b {
+    right: 14px;
+    top: 18px;
+  }
+
+  /*
+   * Experience (components/home/ExperienceTimeline.tsx): the selected month
+   * and its sentence, then one row per job with its words beside its bar.
+   */
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 20px;
+    margin-bottom: 22px;
+  }
+  .when-month {
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.625rem, 3.4vw, 2.5rem);
+    line-height: 1.1;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .when-say {
+    flex: 1 1 320px;
+    max-width: 64ch;
+    font-size: 1rem;
+  }
+
+  .gantt {
+    --gantt-label: 340px;
+    display: flex;
+    flex-direction: column;
+  }
+  .gantt-row {
+    display: grid;
+    grid-template-columns: var(--gantt-label) minmax(0, 1fr);
+    gap: 10px 28px;
+    align-items: center;
+    padding: 18px 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .gantt-axis {
+    padding: 0 0 8px;
+    border-top: 0;
+  }
+
+  .job {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-width: 0;
+  }
+  .job h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .job-now {
+    padding: 1px 8px;
+    border-radius: var(--radius-tag);
+    background: var(--color-ok);
+    color: var(--color-ok-fg);
+  }
+  .job-title {
+    font-weight: 600;
+  }
+  .job-dates,
+  .job-notes {
+    color: var(--color-muted);
+  }
+  .job-notes {
+    max-width: 46ch;
+    margin-top: 6px;
+  }
+  .job-won {
+    margin-top: 8px;
+    padding: 3px 11px;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-tag);
+    font-weight: 600;
+  }
+  .job-link {
+    margin-top: 8px;
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .job-link:hover {
+    color: var(--color-accent-hover);
+  }
+
+  /* The bar and the year marks share one inset, so both line up with the thumb's centre. */
+  .track {
+    position: relative;
+    height: 14px;
+    border-radius: var(--radius-tag);
+    background: var(--color-surface);
+  }
+  .track-in,
+  .scale-in {
+    position: absolute;
+    inset: 0 9px;
+  }
+  .bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: var(--radius-tag);
+    background: var(--color-line-strong);
+    transition:
+      background-color 200ms,
+      box-shadow 200ms;
+  }
+  [data-active="true"] > .track .bar {
+    background: var(--color-accent);
+    box-shadow: var(--shadow-glow);
+  }
+  .gantt-study .bar {
+    border: 1px dashed var(--color-muted);
+    background: transparent;
+  }
+  .gantt-study[data-active="true"] > .track .bar {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+    box-shadow: none;
+  }
+  .cursor {
+    position: absolute;
+    top: -9px;
+    bottom: -9px;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--color-fg);
+  }
+
+  .scale {
+    position: relative;
+    height: 64px;
+  }
+  .scale-in span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  /* 44px tall so a thumb can grab it; the visible line is 2px. */
+  .scale input {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: grab;
+  }
+  .scale input:focus-visible {
+    outline-offset: 0;
+    border-radius: var(--radius-tile);
+  }
+  .scale input:active {
+    cursor: grabbing;
+  }
+  .scale input::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--color-line-strong);
+  }
+  .scale input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -8px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: var(--shadow-ring);
+  }
+  .scale input::-moz-range-track {
+    height: 2px;
+    background: var(--color-line-strong);
+  }
+  .scale input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: var(--shadow-ring);
+  }
+
+  /* No mouse: the link to the project grows to a thumb-sized target. */
+  @media (pointer: coarse) {
+    .job-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-top: 0;
+    }
+  }
+
+  /*
+   * Skills (components/home/SkillsExplorer.tsx). The proof panel follows the
+   * picked skill's group in the markup. Above 900px it is placed in the right
+   * column across every row; the last, flexible row takes up the slack when
+   * the panel is taller than the groups, so they never spread apart.
+   */
+  .skills {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: repeat(var(--skill-groups, 1), auto) 1fr;
+    gap: 18px 28px;
+    align-items: start;
+  }
+  .skill-group {
+    grid-column: 1;
+    min-width: 0;
+  }
+  .skill-group h3 {
+    margin-bottom: 8px;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 7px 6px 13px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-2);
+    font-weight: 600;
+    text-align: left;
+    transition:
+      transform 150ms,
+      border-color 150ms,
+      background-color 150ms;
+  }
+  .chip:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-muted);
+  }
+  .chip[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface-2));
+  }
+  .chip-count {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: var(--radius-tag);
+    background: var(--color-bg);
+    color: var(--color-muted);
+    font-size: 0.72rem;
+    line-height: 1;
+  }
+
+  .proof {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .proof h3 {
+    font-weight: 700;
+    font-size: 1.5625rem;
+    line-height: 1.15;
+  }
+  .proof h3 em {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .proof ul {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .proof li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-line);
+  }
+  .proof li small,
+  .proof li p {
+    color: var(--color-muted);
+  }
+  .proof li b {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1.2;
+  }
+  .proof-link {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .proof-link:hover {
+    color: var(--color-accent-hover);
+  }
+
+  /* No mouse: skills and proof links grow to a thumb-sized target. */
+  @media (pointer: coarse) {
+    .chip {
+      min-height: 44px;
+    }
+    .proof-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  /*
+   * Awards (components/home/Awards.tsx). One large card for the award with a
+   * known field size, with its dot field; the rest are tiles in a row.
+   */
+  .award-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: 28px;
+    align-items: center;
+    padding: clamp(18px, 2.4vw, 30px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .award-feature p {
+    color: var(--color-muted);
+  }
+  .award-feature h3 {
+    margin-top: 12px;
+  }
+  .award-result {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3.5rem, 8vw, 6.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  /*
+   * The dot field (components/home/DotField.tsx). "narrowed" is the result:
+   * the lit dots in brass, the rest dimmed. "full" shows every dot alike with
+   * transitions off, so a replay starts from a clean field.
+   */
+  .dot-field {
+    display: grid;
+    grid-template-columns: repeat(50, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .dot-field i {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-muted);
+    transition:
+      opacity 500ms,
+      background-color 500ms,
+      box-shadow 500ms;
+  }
+  .dot-field[data-phase="full"] i {
+    transition: none;
+  }
+  .dot-field[data-phase="narrowed"] i:not([data-lit]) {
+    opacity: 0.16;
+  }
+  /* The finalists light up once the slowest of the others has started to fade. */
+  .dot-field i[data-lit] {
+    background: var(--color-accent);
+    box-shadow: var(--shadow-dot);
+    transition-delay: 1.7s;
+  }
+  .dot-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    /* As tall as the button, which arrives after the page's script: nothing moves when it does. */
+    min-height: 36px;
+    margin-top: 14px;
+    color: var(--color-muted);
+  }
+  .replay {
+    padding: 6px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+  .replay:hover {
+    border-color: var(--color-muted);
+  }
+
+  .wins {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .win {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+  .win-result {
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.875rem, 3.6vw, 2.75rem);
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  .win h3 {
+    font-size: 1.125rem;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+  .win small,
+  .win p {
+    color: var(--color-muted);
+  }
+
+  /* No mouse: the Replay button grows to a thumb-sized target. */
+  @media (pointer: coarse) {
+    .dot-caption,
+    .replay {
+      min-height: 44px;
+    }
+  }
+
+  /*
+   * Projects (components/demos). A row of tabs, then the stage: one frame
+   * shared by every demo, with the controls, the device, the steps behind
+   * it, the stack, the simulation line and the way into the story.
+   */
+  .project-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .demo-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .demo-tabs [role="tab"] {
+    flex: 1 1 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 44px;
+    padding: 9px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+  }
+  .demo-tabs [role="tab"] small {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+  .demo-tabs [role="tab"]:hover {
+    border-color: var(--color-muted);
+  }
+  .demo-tabs [role="tab"][aria-selected="true"] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+  }
+  .demo-tabs [role="tab"][aria-selected="true"] small {
+    color: var(--color-accent-fg);
+  }
+
+  .stage {
+    padding: clamp(18px, 2.4vw, 30px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .demo {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .demo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+  .demo-head h3 {
+    font-size: clamp(1.5rem, 2.8vw, 2.125rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .demo-head p {
+    max-width: 56ch;
+    margin-top: 4px;
+    color: var(--color-muted);
+  }
+  .demo-meta {
+    color: var(--color-muted);
+  }
+
+  /* Controls, device, steps. A panel demo gives the device the widest column. */
+  .play {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .play[data-wide] {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .demo-col {
+    min-width: 0;
+  }
+  .demo-col h4 {
+    margin-bottom: 4px;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  /* Room for two lines, so the two outer columns start their content level. */
+  .demo-hint {
+    min-height: 2.9em;
+    margin-bottom: 12px;
+    color: var(--color-muted);
+  }
+  .demo-note {
+    min-height: 1.5em;
+    margin-top: 10px;
+    color: var(--color-accent);
+  }
+
+  .device-phone {
+    width: 100%;
+    max-width: 290px;
+    margin: 0 auto;
+    padding: 10px;
+    border: 2px solid var(--color-line-strong);
+    border-radius: var(--radius-phone);
+    background: var(--color-device);
+    box-shadow: var(--shadow-device);
+  }
+  .device-panel {
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-device);
+    box-shadow: var(--shadow-device);
+  }
+  .device-screen {
+    display: flex;
+    flex-direction: column;
+    height: 500px;
+    overflow: hidden;
+    border-radius: var(--radius-phone-screen);
+    background: var(--color-screen);
+  }
+  .device-panel .device-screen {
+    height: auto;
+    min-height: 430px;
+    border-radius: var(--radius-tile);
+  }
+  /* The strip across the top of a screen: the app's name and its status. */
+  .device-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px 10px;
+    font-size: 0.8125rem;
+  }
+  .device-bar b {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    counter-reset: step;
+  }
+  .steps li {
+    position: relative;
+    padding: 12px 14px 12px 46px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    counter-increment: step;
+    transition:
+      border-color 200ms,
+      background-color 200ms;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-surface-2);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .steps b {
+    display: block;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .steps p {
+    margin-top: 2px;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+  .steps li[data-state="on"] {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  }
+  .steps li[data-state="on"]::before {
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+  }
+  .steps li[data-state="done"] {
+    border-color: color-mix(in srgb, var(--color-ok) 55%, var(--color-line));
+  }
+  .steps li[data-state="done"]::before {
+    background: var(--color-ok);
+    color: var(--color-ok-fg);
+  }
+
+  .demo-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-line);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .facts li {
+    padding: 4px 11px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tag);
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+  .facts li[data-key] {
+    border-color: var(--color-accent);
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+  .sim {
+    color: var(--color-muted);
+  }
+
+  /* The way into the story: a brass-tinted card that is one link. */
+  .teaser {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px 28px;
+    align-items: center;
+    overflow: hidden;
+    padding: clamp(16px, 2vw, 24px);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
+    border-radius: var(--radius-card);
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--color-accent) 14%, var(--color-surface)),
+      var(--color-surface) 72%
+    );
+    transition:
+      border-color 150ms,
+      transform 150ms,
+      box-shadow 150ms;
+  }
+  .teaser:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-teaser);
+  }
+  .teaser small {
+    display: block;
+    color: var(--color-accent);
+  }
+  .teaser b {
+    display: block;
+    margin: 4px 0 6px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .teaser-inside {
+    display: block;
+    color: var(--color-muted);
+  }
+  .teaser-inside i {
+    font-style: normal;
+    color: var(--color-fg);
+    white-space: nowrap;
+  }
+  .teaser-go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 12px 20px;
+    border-radius: var(--radius-control);
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .teaser-go svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 200ms;
+  }
+  .teaser:hover .teaser-go svg {
+    transform: translateX(4px);
+  }
+  /*
+   * A band of brass light, parked off the left edge until a demo finishes.
+   * The band is a pseudo-element inside a box that never moves, so nothing
+   * measurable ever sticks out of the card.
+   */
+  .teaser-glint {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .teaser-glint::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 42%,
+      color-mix(in srgb, var(--color-accent) 26%, transparent) 50%,
+      transparent 58%
+    );
+    transform: translateX(-100%);
+  }
+
+  /* Without JavaScript: every story as a plain link. */
+  .story-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 16px;
+  }
+  .story-list a {
+    display: block;
+    padding-block: 8px;
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 4px;
+  }
+  .story-list a:hover {
+    text-decoration-color: var(--color-fg);
+  }
+
+  /*
+   * Pieces any demo can use: a tile the visitor toggles, the button at the
+   * foot of the device's screen, and the block that shows returned data.
+   */
+  .pick {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface-2);
+    transition:
+      transform 0.15s,
+      border-color 0.15s,
+      background-color 0.15s;
+  }
+  .pick:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-muted);
+  }
+  .pick[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface-2));
+  }
+  .device-foot {
+    padding: 12px;
+  }
+  .device-go {
+    width: 100%;
+    min-height: 44px;
+    padding: 13px;
+    border-radius: var(--radius-tile);
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .device-go[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .demo-raw {
+    margin-top: 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+  }
+  .demo-raw summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* The disclosure arrow, drawn here because a flex summary loses the browser's own. */
+  .demo-raw summary::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--color-muted);
+    border-bottom: 2px solid var(--color-muted);
+    transform: rotate(-45deg);
+  }
+  .demo-raw[open] summary::before {
+    transform: rotate(45deg);
+  }
+  .demo-raw summary::-webkit-details-marker {
+    display: none;
+  }
+  .demo-raw pre {
+    max-height: 220px;
+    margin: 0;
+    padding: 0 14px 14px;
+    overflow: auto;
+    /* No font-family here: the base styles already give every <pre> the --font-mono token. */
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  /* Kasep: ingredients to pick, the board they lie on, the scan, the recipes. */
+  .pantry {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pantry .pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 2px 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .pantry svg {
+    width: 40px;
+    max-width: 100%;
+    height: 40px;
+  }
+  .kasep-board {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 0 10px;
+    overflow: hidden;
+    border-radius: var(--radius-tile);
+    background: linear-gradient(160deg, var(--color-board), var(--color-board-dark));
+  }
+  .kasep-tray {
+    position: absolute;
+    inset: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kasep-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    border: 2px solid transparent;
+    border-radius: var(--radius-box);
+  }
+  .kasep-cell svg {
+    width: 68%;
+    height: 86%;
+    filter: drop-shadow(var(--shadow-item));
+  }
+  /* The name the scan gives what it found, on the corner of its box. */
+  .kasep-cell span {
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    max-width: 100%;
+    padding: 1px 6px;
+    overflow: hidden;
+    border-radius: calc(var(--radius-box) - 2px) 0;
+    background: var(--color-ok);
+    color: var(--color-ok-fg);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .kasep-cell[data-found] {
+    border-color: var(--color-ok);
+  }
+  .kasep-cell[data-found] span {
+    opacity: 1;
+  }
+  .kasep-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    color: var(--color-board-fg);
+    /* Large and bold: the dark end of the board gives this colour 3.4 : 1. */
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+  }
+  .kasep-scan {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background: var(--color-ok);
+    box-shadow: var(--shadow-scan);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .kasep-results {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 12px 4px;
+    /* A scroll container can shrink below its content, so a long list scrolls here and never pushes the photo button off the screen. */
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+  .kasep-results-title {
+    margin: 0 4px 2px;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .kasep-dish {
+    flex: none;
+    padding: 10px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface-2);
+    font-size: 0.75rem;
+  }
+  .kasep-dish b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    line-height: 1.2;
+  }
+  .kasep-dish p {
+    color: var(--color-muted);
+  }
+  .kasep-uses {
+    margin-top: 6px;
+    color: var(--color-ok);
+    font-weight: 600;
+  }
+  .kasep-needs {
+    color: var(--color-accent);
+  }
+
+  /* Arabicara: words to pick, the lesson screen, and the sound wave of the word's audio. */
+  .words {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .words .pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 4px;
+  }
+  .words .pick span {
+    font-size: 1.625rem;
+    line-height: 1.5;
+  }
+  .words .pick small {
+    color: var(--color-muted);
+    font-size: 0.71875rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .arabicara-lesson {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 10px;
+    padding: 18px;
+    border-radius: var(--radius-tile);
+    background: var(--color-surface-2);
+    text-align: center;
+  }
+  .arabicara-word {
+    font-size: 4.125rem;
+    line-height: 1.35;
+  }
+  .arabicara-latin {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+  .arabicara-meaning {
+    color: var(--color-muted);
+  }
+  .arabicara-wave {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 56px;
+    margin-top: 14px;
+  }
+  .arabicara-wave span {
+    width: 4px;
+    border-radius: var(--radius-tag);
+    background: var(--color-line);
+    transition:
+      height 0.3s,
+      background-color 0.3s;
+  }
+  .arabicara-wave:not([data-wave="flat"]) span {
+    background: var(--color-ok);
+  }
+  .arabicara-library {
+    margin-top: 10px;
+    color: var(--color-muted);
+    font-size: 0.78125rem;
+  }
+
+  /* AI Screening: the job's requirements as pills, then each CV with its score, its bar and its skills. */
+  .reqs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .reqs .pick {
+    padding: 7px 13px;
+    border-radius: var(--radius-control);
+    font-size: 0.84375rem;
+    font-weight: 600;
+  }
+  .cvs,
+  .briefs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 10px;
+  }
+  .cv,
+  .brief {
+    padding: 10px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface-2);
+  }
+  .cv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .cv-head b,
+  .brief > b {
+    font-family: var(--font-display);
+    font-size: 1.03125rem;
+  }
+  .cv-score {
+    color: var(--color-muted);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .cv[data-done] .cv-score {
+    color: var(--color-ok);
+  }
+  .cv p {
+    color: var(--color-muted);
+    font-size: 0.78125rem;
+  }
+  .meter {
+    height: 6px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: var(--radius-tag);
+    background: var(--color-line);
+  }
+  .meter i {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-tag);
+    background: var(--color-ok);
+    transition: width 0.6s;
+  }
+  .cv-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .cv-tags span {
+    padding: 1px 8px;
+    border: 1px solid var(--color-ok);
+    border-radius: var(--radius-tag);
+    color: var(--color-ok);
+    font-size: 0.71875rem;
+  }
+  .cv-tags span[data-gap] {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /*
+   * Lead discovery: the companies to look up, each with its status, then a
+   * brief per company (it shares the CV card above) with Contact and Skip.
+   */
+  .cos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cos .pick {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    font-size: 0.84375rem;
+    font-weight: 600;
+    text-align: left;
+  }
+  .cos .pick small {
+    flex: none;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .briefs-blank {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+  .brief > b {
+    display: block;
+  }
+  .brief dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 10px;
+    margin-top: 6px;
+    font-size: 0.78125rem;
+  }
+  .brief dt {
+    color: var(--color-muted);
+  }
+  .acts {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .acts button {
+    padding: 3px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    font-size: 0.78125rem;
+    font-weight: 600;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  .acts button[data-decision="yes"][aria-pressed="true"] {
+    border-color: var(--color-ok);
+    background: var(--color-ok);
+    color: var(--color-ok-fg);
+  }
+  .acts button[data-decision="no"][aria-pressed="true"] {
+    border-color: var(--color-muted);
+    background: var(--color-muted);
+    color: var(--color-bg);
+  }
+
+  /*
+   * Payments: the products in a shop, then the admin screen with its three
+   * totals and the ledger, newest line on top. The shop is dimmed while a
+   * purchase goes through.
+   */
+  .shop {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .shop .pick {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    font-size: 0.84375rem;
+    font-weight: 600;
+    text-align: left;
+  }
+  .shop .pick small {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .shop .pick b {
+    flex: none;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+  }
+  .shop .pick[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .shop .pick[aria-disabled="true"]:hover {
+    transform: none;
+    border-color: var(--color-line);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 2px 10px 10px;
+  }
+  .stats div {
+    padding: 8px 10px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface-2);
+    transition: border-color 0.4s;
+  }
+  .stats div[data-flash] {
+    border-color: var(--color-ok);
+  }
+  .stats b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats span {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.71875rem;
+    line-height: 1.3;
+  }
+  .ledger {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .ledger li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: var(--radius-tile);
+    background: var(--color-surface-2);
+    font-size: 0.8125rem;
+  }
+  .ledger li span:last-child {
+    flex: none;
+    color: var(--color-muted);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .ledger li[data-kind="in"] span:last-child {
+    color: var(--color-ok);
+  }
+  .ledger li[data-kind="out"] span:last-child {
+    color: var(--color-accent);
+  }
+  /* The quieter foot button: an outline, not brass. */
+  .device-go-alt {
+    border: 1px solid var(--color-line);
+    background: transparent;
+    color: var(--color-fg);
+  }
+
+  /* No mouse: the requirement pills, the companies and the review buttons grow to a thumb-sized target. */
+  @media (pointer: coarse) {
+    .reqs .pick,
+    .cos .pick,
+    .acts button {
+      min-height: 44px;
+    }
+  }
+
+  /* Narrow desktops and tablets: the steps move under the controls and the device. */
+  @media (max-width: 1280px) {
+    .play {
+      grid-template-columns: minmax(0, 1fr) 290px;
+    }
+    .play[data-wide] {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+    .behind {
+      grid-column: 1 / -1;
+    }
+    .behind .demo-hint {
+      min-height: 0;
+    }
+    /* Side by side where there is room; never wider than the column itself. */
+    .behind .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    }
+  }
+
+  .rail {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .rail nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-inline: -12px;
+  }
+  .rail nav a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 12px;
+    border-radius: var(--radius-tile);
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+  .rail nav a:hover {
+    color: var(--color-fg);
+  }
+  .rail nav a[aria-current="true"] {
+    color: var(--color-fg);
+    background: var(--color-surface);
+  }
+  .rail-count {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .rail nav a[aria-current="true"] .rail-count {
+    color: var(--color-accent);
+  }
+
+  /* No mouse: the small links under the menu grow to a thumb-sized target. */
+  @media (pointer: coarse) {
+    .rail-links a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  .dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: none;
+    gap: 2px;
+    padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px))
+      max(8px, env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--color-line);
+    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    backdrop-filter: blur(10px);
+  }
+  .dock a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 2px;
+    border-radius: var(--radius-tile);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .dock a[aria-current="true"] {
+    color: var(--color-accent-fg);
+    background: var(--color-accent);
+  }
+
+  @media (max-width: 900px) {
+    .shell {
+      grid-template-columns: minmax(0, 1fr);
+      padding-bottom: 104px;
+    }
+    .shell-main {
+      gap: 64px;
+    }
+    .rail {
+      display: none;
+    }
+    .shell-main > section.about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .portrait {
+      order: -1;
+      max-width: 250px;
+      justify-self: start;
+    }
+    .portrait-photo {
+      aspect-ratio: 1;
+    }
+    .portrait-tag-a {
+      left: 12px;
+      bottom: -16px;
+    }
+    .portrait-tag-b {
+      display: none;
+    }
+    /* Each job's words sit above its bar. */
+    .gantt-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .gantt-axis > div:first-child {
+      display: none;
+    }
+    .job-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-top: 0;
+    }
+    /* One column: the proof stays where the markup has it, under the picked skill's group. */
+    .skills {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+    .skill-group,
+    .proof {
+      grid-column: auto;
+    }
+    .proof {
+      grid-row: auto;
+      position: static;
+    }
+    .chip {
+      min-height: 44px;
+    }
+    .proof-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    /* The big number sits above its dots, and the tiles stack. */
+    .award-feature,
+    .wins {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dot-caption,
+    .replay {
+      min-height: 44px;
+    }
+    .reqs .pick,
+    .cos .pick,
+    .acts button {
+      min-height: 44px;
+    }
+    .dock {
+      display: flex;
+    }
+  }
+
+  /* Narrow phones: fewer, larger dots to a row. */
+  @media (max-width: 640px) {
+    .dot-field {
+      grid-template-columns: repeat(26, minmax(0, 1fr));
+    }
+    /* One column: controls, then the device, then the steps. */
+    .play,
+    .play[data-wide] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .demo-hint {
+      min-height: 0;
+    }
+    .device-screen {
+      height: 470px;
+    }
+    .teaser {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /*
+   * Story pages (components/story, app/projects/[slug]). The same shell as
+   * the home page: the side menu lists this story's parts and every story,
+   * and the opening mirrors About with a poster in the portrait frame.
+   */
+  .rail-back {
+    align-self: flex-start;
+    padding: 6px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .rail-back:hover {
+    border-color: var(--color-muted);
+  }
+  .rail-label {
+    margin-bottom: 8px;
+    color: var(--color-muted);
+  }
+  .rail nav a[aria-current="page"] {
+    color: var(--color-fg);
+    background: var(--color-surface);
+  }
+  .dock a.dock-main {
+    color: var(--color-accent-fg);
+    background: var(--color-accent);
+  }
+
+  .shell-main > section.story-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 30px 48px;
+    align-items: center;
+  }
+  .story-hero .glance {
+    grid-column: 1 / -1;
+  }
+  .story-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin-bottom: 12px;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+  .story-crumb a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .story-crumb a:hover {
+    color: var(--color-accent-hover);
+  }
+  .story-what {
+    margin-top: 12px;
+    font-size: 1.03125rem;
+    color: var(--color-muted);
+  }
+  .story-result {
+    margin-top: 8px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.375rem, 3vw, 2.125rem);
+    line-height: 1.1;
+    color: var(--color-accent);
+  }
+  .story-lede {
+    max-width: 60ch;
+    margin-top: 12px;
+    font-size: 1.03125rem;
+    color: var(--color-muted);
+  }
+  .story-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .story-hero .story-btns {
+    margin-top: 22px;
+  }
+  .story-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    color: var(--color-fg);
+    font-weight: 700;
+  }
+  .story-btn:hover {
+    border-color: var(--color-muted);
+  }
+  .story-btn-main {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+  }
+  .story-btn-main:hover {
+    border-color: var(--color-accent-hover);
+    background: var(--color-accent-hover);
+  }
+
+  /* The poster in the portrait frame. Sizes follow the card's own width. */
+  .poster {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 4 / 5;
+    padding: 26px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: linear-gradient(160deg, var(--color-surface-2), var(--color-surface) 65%);
+    box-shadow: var(--shadow-frame);
+  }
+  .poster > small {
+    color: var(--color-muted);
+  }
+  .poster-big {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 34cqw;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+  .poster-big.sm {
+    font-size: 19cqw;
+  }
+  .poster-cap {
+    margin-top: 4cqw;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 6.4cqw;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .poster-trail {
+    display: flex;
+    align-items: center;
+  }
+  .poster-trail i {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+    background: var(--color-bg);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 700;
+  }
+  .poster-trail i:last-child {
+    border-color: var(--color-ok);
+    background: var(--color-ok);
+    color: var(--color-ok-fg);
+  }
+  .poster-trail b {
+    flex: 1;
+    height: 1px;
+    background: var(--color-line);
+  }
+  .poster ~ .portrait-tag-a {
+    bottom: 92px;
+  }
+
+  .story-part {
+    gap: 24px;
+  }
+  .story-sub {
+    max-width: 60ch;
+    margin-top: 8px;
+    font-size: 1rem;
+    color: var(--color-muted);
+  }
+
+  /*
+   * The step-through in "How it works" (components/story/StoryFlow.tsx): the
+   * steps and the play button on the left, the picked step's panel beside
+   * them. One column at 900px and below.
+   */
+  .flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 18px 28px;
+    align-items: start;
+  }
+  .flow-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+  }
+  .flow-side .steps {
+    align-self: stretch;
+  }
+  .steps-pick li {
+    padding: 0;
+  }
+  .steps-pick li::before {
+    pointer-events: none;
+  }
+  .steps-pick button {
+    display: block;
+    width: 100%;
+    padding: 13px 14px 13px 46px;
+    border-radius: var(--radius-tile);
+    text-align: left;
+  }
+  .steps-pick button:hover b {
+    color: var(--color-accent);
+  }
+  .flow-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .flow-panel small {
+    color: var(--color-muted);
+  }
+  .flow-panel h3 {
+    font-weight: 700;
+    font-size: 1.5625rem;
+    line-height: 1.15;
+  }
+  .flow-panel p {
+    color: var(--color-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  /* Two panes: the lit one has the brass edge. */
+  .story-ba {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .story-ba > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(18px, 2.2vw, 28px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    color: var(--color-muted);
+  }
+  .story-ba p {
+    font-size: 1.03125rem;
+    line-height: 1.6;
+  }
+  .story-ba > div[data-lit] {
+    border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-line));
+    background: var(--color-surface);
+    color: var(--color-fg);
+  }
+  .story-ba > div[data-lit] small {
+    color: var(--color-accent);
+  }
+  .dot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.96875rem;
+    line-height: 1.5;
+  }
+  .dot-list li {
+    position: relative;
+    padding-left: 20px;
+  }
+  .dot-list li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.6em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .story-wins {
+    margin-top: 0;
+  }
+  .story-wins .win p {
+    margin-top: 2px;
+    font-size: 0.9375rem;
+    color: var(--color-fg);
+  }
+
+  /* A wide card: the screenshot beside its words, the lesson beside the next steps. */
+  .story-feat {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: 28px;
+    align-items: center;
+    padding: clamp(18px, 2.4vw, 30px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .story-shot-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .story-feat-even {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: start;
+  }
+  .story-feat-label {
+    margin-bottom: 8px;
+    color: var(--color-muted);
+  }
+  .story-feat-title {
+    margin-top: 12px;
+    font-size: 1.4375rem;
+    line-height: 1.2;
+  }
+  /* The screenshot is wide; the frame shows only the phone in it. */
+  .story-shot {
+    position: relative;
+    width: 190px;
+    aspect-ratio: 415 / 860;
+    overflow: hidden;
+    border: 2px solid var(--color-device);
+    border-radius: var(--radius-phone-screen);
+  }
+  .story-shot-img {
+    object-fit: cover;
+    object-position: 51.5% 50%;
+    transform: scale(1.13);
+  }
+  .story-quote {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.375rem, 2.6vw, 1.9375rem);
+    line-height: 1.25;
+    color: var(--color-fg);
+    text-wrap: balance;
+  }
+
+  /* The way on to the next story: one link. */
+  .next-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 28px;
+    align-items: center;
+    padding: clamp(18px, 2.4vw, 30px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    transition:
+      border-color 150ms,
+      transform 150ms;
+  }
+  .next-card:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+  .next-card small {
+    display: block;
+    color: var(--color-accent);
+  }
+  .next-card b {
+    display: block;
+    margin: 4px 0 6px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.1;
+  }
+  .next-card-pitch {
+    display: block;
+    max-width: 56ch;
+    color: var(--color-muted);
+  }
+  .next-card em {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 800;
+    font-size: clamp(2.125rem, 5vw, 4rem);
+    line-height: 1;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  /* No mouse: the way back and the crumb link grow to a thumb-sized target. */
+  @media (pointer: coarse) {
+    .rail-back,
+    .story-crumb a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .shell-main > section.story-hero,
+    .flow,
+    .story-ba,
+    .story-feat,
+    .story-shot-row,
+    .story-feat-even {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .story-hero .portrait {
+      margin-bottom: 16px;
+    }
+    .poster {
+      aspect-ratio: 1;
+      padding: 20px;
+    }
+    .poster ~ .portrait-tag-a {
+      bottom: -28px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .next-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* The not-found page: one centred column on the page ground. */
+  .not-found {
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    gap: 20px;
+    max-width: 40rem;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 48px 16px;
+  }
+  .not-found p {
+    color: var(--color-muted);
+  }
+
+  /* Reading progress: fills left to right on a scroll timeline. Where there is
+     none, or under reduced motion (which switches the animation off), the
+     script in components/shell/ProgressBar.tsx sets --p on scroll instead. */
+  .progress-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 30;
+    height: 3px;
+    background: var(--color-accent);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--p, 0));
+    pointer-events: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress-bar {
+      animation: progress-fill linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* The 3D point cloud (components/backdrop): behind the shell, never in the way of a click. */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 
   .measure {
@@ -145,14 +2425,54 @@
  * `animation-timeline: view()` is supported; elsewhere content is simply
  * shown. Everything is off under prefers-reduced-motion.
  */
-@keyframes reveal-up {
+/* A part rises and tips upright as it scrolls in; it ends on its own styles. */
+@keyframes rise-tilt {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: perspective(1000px) rotateX(8deg) translateY(44px);
+  }
+}
+
+@keyframes progress-fill {
+  from {
+    transform: scaleX(0);
   }
   to {
-    opacity: 1;
-    transform: none;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes teaser-glint {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes teaser-pop {
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes kasep-sweep {
+  from {
+    top: 0;
+  }
+  to {
+    top: calc(100% - 3px);
+  }
+}
+
+@keyframes kasep-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes arabicara-beat {
+  to {
+    transform: scaleY(0.35);
   }
 }
 
@@ -168,12 +2488,50 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Menu links glide to their section; under reduced motion they jump. */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* After a demo has run: one glint across the teaser, and its pill pops twice. */
+  .teaser-glint::before {
+    animation: teaser-glint 1.1s ease-out;
+  }
+  .teaser-go[data-pinged] {
+    animation: teaser-pop 0.55s ease-out 2;
+  }
+
+  /* Kasep: the scan line sweeps the board while it looks; each recipe rises in. */
+  .kasep-board[data-busy] .kasep-scan {
+    opacity: 1;
+    animation: kasep-sweep 1.3s ease-in-out infinite alternate;
+  }
+  .kasep-dish {
+    animation: kasep-rise 0.35s both;
+  }
+  /* Lead discovery: each brief rises in the same way as it is written. Payments: each ledger line too. */
+  .brief,
+  .ledger li {
+    animation: kasep-rise 0.35s both;
+  }
+
+  /* Arabicara: the bars beat while the word plays, every other one a little later. */
+  .arabicara-wave[data-wave="playing"] span {
+    animation: arabicara-beat 0.45s ease-in-out infinite alternate;
+  }
+  .arabicara-wave[data-wave="playing"] span:nth-child(odd) {
+    animation-delay: 0.2s;
+  }
+
   @supports (animation-timeline: view()) {
+    /* Section heads, the tab row, the stage, timeline rows, the skills grid,
+       the award feature and tiles, the contact block, story panels and the
+       next-story card. Fully shown by the time a fifth of it has scrolled past. */
     [data-reveal] {
-      animation: reveal-up linear both;
+      transform-origin: 50% 0;
+      animation: rise-tilt linear both;
       animation-timeline: view();
-      /* Length-based range so tall blocks reveal as quickly as short ones. */
-      animation-range: cover 0px cover 280px;
+      animation-range: entry 0% cover 22%;
     }
 
     .depth-reveal {
@@ -186,8 +2544,65 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* The one switch: no animation and no transition anywhere, the progress bar
+     and the scroll reveals included. Reveals then simply show their content;
+     the progress bar follows the scroll through its script (--p). */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+
   .tilt {
     transform: none !important;
     transition: none;
+  }
+  a.glance-tile {
+    transition: none;
+  }
+  a.glance-tile:hover {
+    transform: none;
+  }
+  .bar {
+    transition: none;
+  }
+  .chip {
+    transition: none;
+  }
+  .chip:hover {
+    transform: none;
+  }
+  .dot-field i,
+  .dot-field i[data-lit] {
+    transition: none;
+  }
+  .steps li,
+  .teaser,
+  .teaser-go svg,
+  .pick {
+    transition: none;
+  }
+  .pick:hover {
+    transform: none;
+  }
+  .arabicara-wave span,
+  .meter i,
+  .acts button,
+  .stats div {
+    transition: none;
+  }
+  .teaser:hover,
+  .teaser:hover .teaser-go svg {
+    transform: none;
+  }
+  .next-card {
+    transition: none;
+  }
+  .next-card:hover {
+    transform: none;
   }
 }
