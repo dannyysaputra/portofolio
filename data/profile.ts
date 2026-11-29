@@ -7,7 +7,6 @@ export const profile = {
   email: "dannysaputra3003@gmail.com",
   github: "https://github.com/dannyysaputra",
   linkedin: "https://linkedin.com/in/dannyysaputra",
-  cvLink: "/Danny_Suggi_Saputra_CV.pdf",
   location: "Bandung, Indonesia",
   siteUrl: "https://portofolio-danny.vercel.app",
   profileImageUrl: "/IMG_9498.jpg",

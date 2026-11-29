@@ -103,7 +103,9 @@ Both families load through `next/font/google` with `display: swap`: `--font-jaka
 
 - Depth comes from the `surface` steps and `line` hairlines.
 - Gradients and shadows are allowed in seven places only: the page glow (one soft brass radial light at the top right, set on `html` so it covers the whole canvas even on a short page), device frames in demos and what is on their screens (the Kasep board, the ingredients on it and its scan line), the portrait frame with its floating tags, the story poster, the story teaser, the experience timeline (the lit bar and the slider thumb), and the awards dot field (the lit dots). Nowhere else. Shadows come from the nine shadow tokens.
-- Colour values are written only in the `@theme` block of `app/globals.css`; `e2e/tokens.spec.ts` fails on a literal anywhere else.
+- Colour values are written only in the `@theme` block of `app/globals.css`; `e2e/tokens.spec.ts` fails on a literal anywhere else in the stylesheet. Two places outside the stylesheet cannot read CSS variables and are the only exceptions:
+  - `app/opengraph-image.tsx` (the social image) writes `bg`, `fg`, `muted`, `accent` and `line` out as hex. `e2e/meta.spec.ts` fails if any colour in that file is not a token value.
+  - `components/backdrop/CloudCanvas.tsx` draws each dot as a white, soft-edged sprite. The white is an alpha mask, not a colour on screen: the dots are tinted with `--color-accent`, read from the page at start.
 - No glass. Backdrop blur only on the bottom bar, which sits over scrolling content.
 
 ## Components (`components/ui/`)
@@ -113,12 +115,10 @@ Both families load through `next/font/google` with `display: swap`: `--font-jaka
 | `SectionHead` | `id`, `title`, optional `sub`, optional `tryHint`. Renders the one `h2` of a section with `id="<id>-title"`, the intro line in `muted`, and a `TryHint` when given. |
 | `TryHint` | `children`. The brass "Try it" pill plus one line saying what the visitor can operate. |
 | `Button` | `variant: primary \| secondary \| ghost`, `href`, `external`. Pill. Primary = `accent` background + `accent-fg` text. Min height 44px. |
-| `Card` | Surface block with `line` border, 20px radius, 24-32px padding. Content-agnostic. |
-| `Tag` | Small uppercase pill label with `line` border, in `muted`; for stacks and categories. |
-| `Tilt` | Pointer tilt wrapper (mouse only). Transform only. |
-| `CopyEmailButton` | Copies the email address and confirms it. |
+| `Tilt` | `max` (degrees, default 4). Pointer tilt wrapper (mouse only), used on the portrait. The pointer is read on an outer box that never tilts; the inner box leans. Transform only. |
+| `CopyEmailButton` | `email`, `location`. Copies the email address, says "Copied", and sends the `email_copy` click event. |
 
-Rule: sections compose these; no one-off colours, radii or font declarations inside sections.
+Section-specific pieces (demo frames, the timeline, the dot field, story panels) are styled by named classes in `app/globals.css`, built from the same tokens. Rule: no one-off colours, radii or font declarations inside components.
 
 ## Rules
 
@@ -140,8 +140,9 @@ Rule: sections compose these; no one-off colours, radii or font declarations ins
 
 ## Motion and 3D
 
-- **Scroll motion** is CSS only: scroll-driven animations (`animation-timeline: view()`) on `[data-reveal]` elements, plus the reading progress bar. Where scroll-driven animations are not supported, content is shown at once. Transform and opacity only.
-- **3D backdrop** is plain three.js (no React renderer). Its chunk loads after `window.load`, the visitor's first interaction and idle time. It never loads under reduced motion, save-data, 2 or fewer CPU cores, 2 GB or less device memory, or missing WebGL (`lib/can-render-3d.ts`, `lib/use-deferred-load.ts`).
+- **Scroll motion** is CSS only: scroll-driven animations (`animation-timeline: view()`) on `[data-reveal]` elements. A part rises 44px and tips upright from 8 degrees (`@keyframes rise-tilt`) between `entry 0%` and `cover 22%`. Where scroll-driven animations are not supported, content is shown at once. Transform and opacity only.
+- **Progress bar**: a 3px `accent` bar fixed at the top of the window, filling left to right on the page's scroll timeline (`scroll(root)`). Without scroll timelines it stays empty.
+- **3D backdrop** is plain three.js (no React renderer): a cloud of brass dots (`accent`, additive blending) on a fixed, click-through canvas behind the shell. It is centred on the portrait in About, then docks under the side menu and moves between six shapes as the visitor scrolls (`lib/cloud/shapes.ts`, `lib/cloud/placement.ts`). Its chunk loads after `window.load`, the visitor's first interaction and idle time. It never loads under reduced motion, save-data, 2 or fewer CPU cores, 2 GB or less device memory, or missing WebGL (`lib/can-render-3d.ts`, `lib/use-deferred-load.ts`).
 - **3D never covers content.** After About it docks under the side menu. It hides when the menu has under 190px free, and when there is no menu (phones).
 - **Reduced motion** (`prefers-reduced-motion: reduce`): no autonomous animation, no 3D, no tilt, and every timed demo sequence completes instantly.
 - Pointer tilt (`Tilt`) is mouse only and transform only.

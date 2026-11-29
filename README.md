@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Danny Suggi Saputra - playable portfolio
 
-## Getting Started
+The personal site of Danny Suggi Saputra, product engineer in Bandung. It is a portfolio you can operate, not a sales page:
 
-First, run the development server:
+- **About**: the opener, with the portrait and a short glance at the work.
+- **Projects**: five projects you can try in the browser. Each demo runs on sample data and says so in its simulation line.
+- **Experience**: a work timeline you can drag through by month.
+- **Skills**: 23 skills, each backed by proof that points at a demo, a job or a certification.
+- **Awards** and **Contact**.
+- **Stories**: one page per project at `/projects/<slug>`.
+- **3D backdrop**: a point cloud that reshapes on scroll. It loads only after the first interaction and never under reduced motion, save-data, weak devices or missing WebGL. The site is complete without it.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind v4 and plain three.js. Deployed on Vercel from `master`.
+
+The build plan, with the decisions behind it: [docs/superpowers/plans/2026-11-28-playable-portfolio-plan.md](docs/superpowers/plans/2026-11-28-playable-portfolio-plan.md). The approved prototype it was ported from: `docs/superpowers/specs/2026-11-28-playable-portfolio-prototype.html`. Visual rules: [DESIGN.md](DESIGN.md).
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server on http://localhost:3000 |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run test` | Unit tests (Vitest): the rules in `lib/` and the data guards in `data/data.test.ts` |
+| `npm run test:e2e` | Browser tests (Playwright, Chromium). Starts its own server on port 3100; make sure nothing else is listening there |
+| `npm run verify` | All of the above in order: lint, typecheck, unit tests, build, e2e. Run it before every commit |
+
+The first e2e run needs a browser: `npx playwright install chromium`.
+
+## Folder map
+
+```
+app/
+  layout.tsx                  fonts, metadata, skip link, ProgressBar, Backdrop, ClickTracker
+  page.tsx                    home: Shell + six sections; rebuilt daily
+  globals.css                 tokens (@theme), type classes, primitives, motion
+  opengraph-image.tsx         the generated social image
+  projects/[slug]/page.tsx    story page, one per project
+components/
+  shell/     Shell, Rail (side menu), Dock (bottom bar), SectionSpy, ProgressBar
+  home/      About, Portrait, Glance, Projects, Experience, ExperienceTimeline,
+             Skills, SkillsExplorer, Awards, DotField, Contact
+  demos/     ProjectTabs, DemoFrame, Steps, StoryTeaser, useStepRunner, registry
+             kasep/ arabicara/ screening/ leads/ payments/   (one demo each)
+  story/     StoryRail, StoryHero, Poster, BeforeAfter, StoryFlow, Results,
+             Decisions, Learned, NextStory, StoryDock
+  backdrop/  Backdrop (the loader), CloudCanvas (three.js)
+  ui/        Button, Tilt, CopyEmailButton, SectionHead, TryHint
+  analytics/ ClickTracker
+lib/         pure rules with a test beside each one
+  timeline.ts  hash-intent.ts  use-intent.ts  skills.ts  story.ts  reading-time.ts
+  dots.ts  track.ts  can-render-3d.ts  use-deferred-load.ts
+  demos/     runner.ts kasep.ts arabicara.ts screening.ts leads.ts payments.ts
+  cloud/     shapes.ts placement.ts
+data/        every fact and every visible string
+  profile.ts       name, contact details, jobs, awards, certification
+  projects.ts      the five projects: card, story and demo copy
+  skills.ts        skill groups and the proof behind each skill
+  demo-samples.ts  the sample data each demo runs on
+  about.ts  awards.ts  contact.ts  experience.ts  sections.ts   section copy
+  data.test.ts     guards on the data
+e2e/         fixtures.ts + one Playwright spec per area
+public/      portrait, Kasep screenshot, project placeholder art
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Rules of the codebase:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- No visible string is written inside a component. It lives in `data/`.
+- Anything that can be wrong (dates, scoring, money, 3D placement) is a pure function in `lib/` with a unit test. Money is integer cents.
+- Colours, type and radii come only from the tokens in `app/globals.css`. `e2e/tokens.spec.ts` fails on a colour written anywhere else in the stylesheet.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How to
 
-## Learn More
+### Add a project
 
-To learn more about Next.js, take a look at the following resources:
+1. Add an entry to `projects` in `data/projects.ts`. The order of the array is the order of the tabs. The `Project` type at the top of the file lists every field; `showcase` holds the demo copy and must include `sim`, the line that says the demo is a simulation.
+2. Put its image in `public/` (or `public/case-studies/`) and point `imageUrl` at it. Set `imageIsPlaceholder: true` until there is a real screenshot.
+3. Build the demo in `components/demos/<name>/`, taking `{ project }` as its only prop. Put its logic in `lib/demos/<name>.ts` with a test beside it, and its sample data in `data/demo-samples.ts`. Use `useStepRunner` for timed steps, so a run is cancelled when the visitor changes an input or leaves.
+4. Register the demo by slug in `components/demos/registry.ts`. Every project needs an entry there, or its tab has nothing to show. Load it with `next/dynamic` unless it is the first tab.
+5. The story page at `/projects/<slug>` is generated from the same entry; nothing else to add.
+6. Update the guards that pin the project list: `data/data.test.ts` ("orders projects as the tabs show them" and the step counts) and the `SLUGS` lists at the top of `e2e/projects.spec.ts` and `e2e/story-page.spec.ts`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Add a skill with proof
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Add `{ name, evidence }` to a group in `skillGroups` in `data/skills.ts`.
+2. Each piece of evidence is one of the helpers at the top of that file: `project(slug, text)` opens that project's demo, `job(id, text)` moves the timeline to that job, `cert(text)` links to the certification in Awards. Use the slug constants (`KASEP`, `LEADS`, ...) and an `id` from `experience` in `data/profile.ts`.
+3. `data/data.test.ts` checks that every proof points at a real project or job, and pins the count (23). Update the count when you add one.
 
-## Deploy on Vercel
+### Change demo sample data
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Edit `data/demo-samples.ts`: recipes and ingredients (Kasep), words (Arabicara), requirements and CVs (AI Screening), companies (lead discovery), products and `PAYOUT_SHARE_PERCENT` (payments). Prices are integer cents.
+2. Keep it plainly sample data. No real client names; each demo's simulation line says the data is a sample.
+3. Run `npm run test`. `data/data.test.ts` pins the sample counts and checks that recipes only use ingredients that exist and that prices are whole cents. The demo specs in `e2e/demo-*.spec.ts` assert specific results (matches, scores, totals), so expect to update them with the data.
