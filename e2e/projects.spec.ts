@@ -524,3 +524,74 @@ test("the projects section has no accessibility violations", async ({ page }) =>
   const results = await new AxeBuilder({ page }).include("#projects").analyze();
   expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([]);
 });
+
+// Task 18: the projects section wired together, end to end. The plan's tests, as written,
+// except that the two which click straight away wait for the page's script first (home()).
+
+test("every project has exactly one way into its story", async ({ page }) => {
+  await home(page, "/#projects");
+  const expected = [
+    ["Kasep", "How I built and shipped Kasep on my own", "/projects/kasep"],
+    ["Arabicara", "How thousands of words got audio that nobody had to produce by hand", "/projects/arabicara"],
+    ["AI Screening", "How hours of CV reading became a score", "/projects/ai-screening-service"],
+    ["Lead discovery", "How about 50 lookups a day stopped being manual work", "/projects/lead-discovery-automation"],
+    ["Payments & payouts", "How money comes in and goes out with no manual transfers", "/projects/subscription-payments-payouts"],
+  ];
+  for (const [tab, hook, href] of expected) {
+    await page.getByRole("tab", { name: new RegExp("^" + tab) }).click();
+    const link = page.locator("[data-demo]:visible [data-story-link]");
+    await expect(link).toHaveCount(1);
+    await expect(link).toContainText(hook);
+    await expect(link).toContainText("1-minute read.");
+    await expect(link).toHaveAttribute("href", href);
+  }
+});
+test("a demo link opens that demo", async ({ page }) => {
+  await page.goto("/#demo-arabicara");
+  await expect(page.getByRole("tab", { name: /^Arabicara/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#projects")).toBeInViewport();
+});
+test("a skill's proof opens the project it names", async ({ page }) => {
+  await home(page, "/#skills");
+  await page.getByRole("button", { name: /^Wise API/ }).click();
+  await page.locator("[data-proof] a").click();
+  await expect(page.getByRole("tab", { name: /^Payments/ })).toHaveAttribute("aria-selected", "true");
+});
+test("a demo keeps its state when the visitor comes back to its tab", async ({ page }) => {
+  await page.goto("/#projects");
+  await expect(page.locator("[data-status]:visible")).toHaveText("Recipes", { timeout: 8000 });
+  await page.getByRole("tab", { name: /^Arabicara/ }).click();
+  await page.getByRole("tab", { name: /^Kasep/ }).click();
+  await expect(page.locator("[data-status]:visible")).toHaveText("Recipes");
+});
+test("running a demo is reported", async ({ page }) => {
+  await page.addInitScript(() => { (window as unknown as { dataLayer: unknown[] }).dataLayer = []; });
+  await page.route("**/api/track", (route) => route.fulfill({ status: 204 }));
+  await page.goto("/#projects");
+  await page.getByRole("button", { name: "Retake photo" }).click({ timeout: 8000 });
+  await page.getByRole("button", { name: "Take photo" }).click();
+  const events = await page.evaluate(() => (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer);
+  expect(events.some((e) => e.event === "demo_run" && e.cta_location === "kasep")).toBe(true);
+});
+test("without JavaScript every project still links to its story", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(page.locator('noscript a[href^="/projects/"]')).toHaveCount(5);
+  await ctx.close();
+});
+
+// Beyond the plan's tests. A Kasep demo mounted afresh runs itself again and
+// reaches "Recipes" within a second, so the test above passes even if leaving
+// the tab threw the demo away. Mark the screen the visitor saw and check that
+// the same element is there on the way back.
+test("coming back to a tab finds the same demo, not a new one", async ({ page }) => {
+  await home(page, "/#projects");
+  const status = page.locator(`${open} [data-status]`);
+  await expect(status).toHaveText("Recipes", { timeout: 8000 });
+  await status.evaluate((el) => el.setAttribute("data-seen", "yes"));
+  await pick(page, /^Arabicara/);
+  await pick(page, /^Kasep/);
+  await expect(page.locator(`${open} [data-status]`)).toHaveAttribute("data-seen", "yes");
+  await expect(page.locator(`${open} [data-status]`)).toHaveText("Recipes");
+});
