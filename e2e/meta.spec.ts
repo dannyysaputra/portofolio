@@ -84,3 +84,12 @@ test("the social image uses the token colours", async () => {
   expect(literals.length).toBeGreaterThan(0);
   for (const lit of literals) expect(tokenValues).toContain(lit.toLowerCase());
 });
+
+// The browser chrome colour is metadata, which cannot read CSS variables either.
+test("the browser theme colour is the page background token", async ({ page }) => {
+  const css = readFileSync("app/globals.css", "utf8");
+  const bg = css.match(/--color-bg:\s*(#[0-9a-f]{3,8})/i)?.[1];
+  expect(bg, "--color-bg is defined").toBeTruthy();
+  await page.goto("/");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", new RegExp(`^${bg}$`, "i"));
+});

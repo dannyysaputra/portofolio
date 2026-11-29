@@ -27,12 +27,22 @@ async function withoutJs(browser: Browser, path: string, check: (page: Page) => 
   }
 }
 
-/** The text a visitor without JavaScript can read: the body minus scripts, styles and templates. */
+/**
+ * The text a visitor without JavaScript can read: every text node whose element
+ * is rendered. Scripts, styles and templates are never rendered, and neither is
+ * anything `hidden`, `display: none` or `visibility: hidden` (a closed panel the
+ * page would only open with JavaScript). The case is the source's, not the
+ * CSS text-transform's.
+ */
 function renderedText(page: Page) {
   return page.evaluate(() => {
-    const body = document.body.cloneNode(true) as HTMLElement;
-    body.querySelectorAll("script, style, template").forEach((el) => el.remove());
-    return (body.textContent ?? "").replace(/\s+/g, " ");
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const parts: string[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const el = node.parentElement;
+      if (el && el.checkVisibility({ visibilityProperty: true })) parts.push(node.textContent ?? "");
+    }
+    return parts.join("").replace(/\s+/g, " ");
   });
 }
 

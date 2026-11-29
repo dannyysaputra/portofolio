@@ -103,8 +103,10 @@ Both families load through `next/font/google` with `display: swap`: `--font-jaka
 
 - Depth comes from the `surface` steps and `line` hairlines.
 - Gradients and shadows are allowed in seven places only: the page glow (one soft brass radial light at the top right, set on `html` so it covers the whole canvas even on a short page), device frames in demos and what is on their screens (the Kasep board, the ingredients on it and its scan line), the portrait frame with its floating tags, the story poster, the story teaser, the experience timeline (the lit bar and the slider thumb), and the awards dot field (the lit dots). Nowhere else. Shadows come from the nine shadow tokens.
-- Colour values are written only in the `@theme` block of `app/globals.css`; `e2e/tokens.spec.ts` fails on a literal anywhere else in the stylesheet. Two places outside the stylesheet cannot read CSS variables and are the only exceptions:
+- Colour values are written only in the `@theme` block of `app/globals.css`; `e2e/tokens.spec.ts` fails on a literal anywhere else in the stylesheet. Four places outside the stylesheet write colours themselves and are the only exceptions:
   - `app/opengraph-image.tsx` (the social image) writes `bg`, `fg`, `muted`, `accent` and `line` out as hex. `e2e/meta.spec.ts` fails if any colour in that file is not a token value.
+  - `app/layout.tsx` sets the browser `themeColor` to the `bg` value; metadata cannot read CSS variables. `e2e/meta.spec.ts` fails if it is not `--color-bg`.
+  - `components/demos/kasep/icons.tsx` holds the ingredient illustrations copied from the prototype (an egg, a tomato, a fish and so on). They are pictures of food, not interface colours, and appear only on the Kasep board.
   - `components/backdrop/CloudCanvas.tsx` draws each dot as a white, soft-edged sprite. The white is an alpha mask, not a colour on screen: the dots are tinted with `--color-accent`, read from the page at start.
 - No glass. Backdrop blur only on the bottom bar, which sits over scrolling content.
 
