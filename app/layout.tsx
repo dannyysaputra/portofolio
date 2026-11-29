@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import ProgressBar from "@/components/shell/ProgressBar";
 import ClickTracker from "@/components/analytics/ClickTracker";
+import Backdrop from "@/components/backdrop/Backdrop";
 import { profile } from "@/data/profile";
 import { skipLinkLabel } from "@/data/sections";
 
@@ -87,6 +88,7 @@ export default function RootLayout({
           {skipLinkLabel}
         </a>
         <ProgressBar />
+        <Backdrop />
         {children}
         <ClickTracker />
       </body>
