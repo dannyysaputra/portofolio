@@ -21,7 +21,7 @@ export default function SkillsExplorer({ groups }: { groups: SkillGroupView[] })
   if (!activeGroup || !active) return null;
 
   return (
-    <div className="skills" style={{ "--skill-groups": groups.length } as CSSProperties}>
+    <div className="skills" data-reveal style={{ "--skill-groups": groups.length } as CSSProperties}>
       {groups.flatMap((group) => {
         const groupNode = (
           <div key={group.name} className="skill-group" data-skill-group>

@@ -5,7 +5,7 @@ import { storyCopy, type Project } from "@/data/projects";
 // and its big result.
 export default function NextStory({ next }: { next: Project }) {
   return (
-    <Link href={`/projects/${next.slug}`} className="next-card" data-next-story>
+    <Link href={`/projects/${next.slug}`} className="next-card" data-next-story data-reveal>
       <span>
         <small className="type-label">{storyCopy.nextStory}</small>
         <b>{next.title}</b>

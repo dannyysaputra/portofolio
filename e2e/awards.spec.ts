@@ -306,7 +306,10 @@ test("on a desktop the card is the same height before and after the Replay butto
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.locator("#awards").getByRole("button", { name: "Replay" })).toBeVisible();
-  const withScript = (await page.locator("#awards [data-feature]").boundingBox())!.height;
+  // The laid-out height, not the drawn box: without script the scroll reveal
+  // still runs, and a card caught mid-tilt draws taller than it is.
+  const height = (el: Element) => getComputedStyle(el).height;
+  const withScript = await page.locator("#awards [data-feature]").evaluate(height);
 
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
   const still = await context.newPage();
@@ -314,7 +317,7 @@ test("on a desktop the card is the same height before and after the Replay butto
   await expect(still.locator("#awards button")).toHaveCount(0);
   // Without script the section is complete: the result is drawn, not waiting for a replay.
   await expect(still.locator(lit)).toHaveCount(13);
-  const withoutScript = (await still.locator("#awards [data-feature]").boundingBox())!.height;
+  const withoutScript = await still.locator("#awards [data-feature]").evaluate(height);
   await context.close();
 
   expect(withoutScript).toBe(withScript);

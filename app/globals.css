@@ -84,6 +84,16 @@
     overflow-x: clip;
   }
 
+  /*
+   * With overflow set on the root too, body's clip is no longer handed to the
+   * viewport (where it only hides the scrollbar) and really clips. A scroll
+   * reveal mid-tilt is wider than its box; this keeps it from widening the
+   * page, as `.app { overflow-x: clip }` does in the prototype.
+   */
+  html {
+    overflow-x: clip;
+  }
+
   /* Every heading speaks in the display face, with or without a type class. */
   h1,
   h2,
@@ -2398,14 +2408,11 @@
  * `animation-timeline: view()` is supported; elsewhere content is simply
  * shown. Everything is off under prefers-reduced-motion.
  */
-@keyframes reveal-up {
+/* A part rises and tips upright as it scrolls in; it ends on its own styles. */
+@keyframes rise-tilt {
   from {
     opacity: 0;
-    transform: translateY(28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: perspective(1000px) rotateX(8deg) translateY(44px);
   }
 }
 
@@ -2500,11 +2507,14 @@
   }
 
   @supports (animation-timeline: view()) {
+    /* Section heads, the tab row, the stage, timeline rows, the skills grid,
+       the award feature and tiles, the contact block, story panels and the
+       next-story card. Fully shown by the time a fifth of it has scrolled past. */
     [data-reveal] {
-      animation: reveal-up linear both;
+      transform-origin: 50% 0;
+      animation: rise-tilt linear both;
       animation-timeline: view();
-      /* Length-based range so tall blocks reveal as quickly as short ones. */
-      animation-range: cover 0px cover 280px;
+      animation-range: entry 0% cover 22%;
     }
 
     .depth-reveal {
@@ -2517,6 +2527,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* The one switch: no animation and no transition anywhere, the progress bar
+     and the scroll reveals included. Reveals then simply show their content. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+
   .tilt {
     transform: none !important;
     transition: none;

@@ -66,7 +66,7 @@ export default function ProjectTabs() {
 
   return (
     <div ref={root} className="project-tabs">
-      <div className="demo-tabs" role="tablist" aria-label={projectsCopy.tabsLabel} onKeyDown={onKeyDown}>
+      <div className="demo-tabs" role="tablist" aria-label={projectsCopy.tabsLabel} data-reveal onKeyDown={onKeyDown}>
         {projects.map((project) => {
           const selected = project.slug === active;
           return (
@@ -86,7 +86,7 @@ export default function ProjectTabs() {
           );
         })}
       </div>
-      <div className="stage">
+      <div className="stage" data-reveal>
         {projects.map((project) => {
           const Demo = demos[project.slug];
           return (

@@ -58,7 +58,7 @@ function Part({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="story-part">
-      <div>
+      <div data-reveal>
         <h2 id={`${id}-title`} className="type-title">
           {title}
         </h2>

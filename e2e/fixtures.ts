@@ -4,8 +4,60 @@ import { test as base, expect, type Page } from "@playwright/test";
  * The shared `test`. Every test that uses `page` fails if the page logs a
  * console error or throws an uncaught exception, even when its own
  * assertions pass.
+ *
+ * Scroll reveals (`[data-reveal]`) are held at their end state unless a test
+ * asks for them with `test.use({ reveals: true })`. A part below the fold is
+ * otherwise faded and tilted, so a test that measures its boxes or checks its
+ * contrast would read a passing moment of the animation, and when it does
+ * depends on whether headless Chromium has started the view timeline yet.
+ * e2e/motion.spec.ts runs with reveals on, and checks they never widen the page.
+ * The switch covers the test's own `page` and any context it opens with
+ * `browser.newContext()`. It is a script, so a context with JavaScript off
+ * still runs the reveals; a test there measures laid-out sizes, not drawn boxes.
  */
-export const test = base.extend({
+const holdReveals = () => {
+  const style = document.createElement("style");
+  style.setAttribute("data-test-reveals", "off");
+  style.textContent = "[data-reveal] { animation: none !important; }";
+  if (document.documentElement) {
+    document.documentElement.append(style);
+  } else {
+    // The root does not exist yet: add the style the moment it does.
+    new MutationObserver((_, observer) => {
+      if (!document.documentElement) return;
+      document.documentElement.append(style);
+      observer.disconnect();
+    }).observe(document, { childList: true });
+  }
+};
+
+export const test = base.extend<{ reveals: boolean; revealSwitch: void }>({
+  reveals: [false, { option: true }],
+  revealSwitch: [
+    async ({ browser, reveals }, provide) => {
+      if (reveals) {
+        await provide();
+        return;
+      }
+      // Tests in a worker run one at a time, so swapping this in for one test is safe.
+      const newContext = browser.newContext.bind(browser);
+      browser.newContext = async (options) => {
+        const context = await newContext(options);
+        await context.addInitScript(holdReveals);
+        return context;
+      };
+      try {
+        await provide();
+      } finally {
+        browser.newContext = newContext;
+      }
+    },
+    { auto: true },
+  ],
+  context: async ({ context, reveals }, provide) => {
+    if (!reveals) await context.addInitScript(holdReveals);
+    await provide(context);
+  },
   page: async ({ page }, provide) => {
     const problems: string[] = [];
     page.on("console", (message) => {

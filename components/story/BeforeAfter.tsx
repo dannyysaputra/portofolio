@@ -12,7 +12,7 @@ export type Pane = {
 // it cost.
 export default function BeforeAfter({ panes }: { panes: [Pane, Pane] | [Pane] }) {
   return (
-    <div className="story-ba">
+    <div className="story-ba" data-reveal>
       {panes.map((pane) => (
         <div key={pane.label} data-pane data-lit={pane.lit ? "" : undefined}>
           <small className="type-label">{pane.label}</small>

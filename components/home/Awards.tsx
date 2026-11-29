@@ -22,7 +22,7 @@ export default function Awards({ shape }: { shape: number }) {
     <section id={SECTION_ID} aria-labelledby={`${SECTION_ID}-title`} data-cloud-shape={shape}>
       <SectionHead id={SECTION_ID} title={head?.title ?? "Awards"} sub={head?.sub} tryHint={head?.tryHint} />
       {feature?.fieldSize && feature.rank ? (
-        <div className="award-feature" data-feature>
+        <div className="award-feature" data-feature data-reveal>
           <div>
             <div className="award-result" data-result>
               {feature.big}
@@ -36,7 +36,7 @@ export default function Awards({ shape }: { shape: number }) {
       ) : null}
       <div className="wins">
         {tiles.map((award) => (
-          <div key={award.title} className="win" data-win>
+          <div key={award.title} className="win" data-win data-reveal>
             <div className="win-result" data-result>
               {award.big}
             </div>

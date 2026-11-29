@@ -10,7 +10,7 @@ type SectionHeadProps = {
 
 export default function SectionHead({ id, title, sub, tryHint }: SectionHeadProps) {
   return (
-    <div className="mb-8">
+    <div className="mb-8" data-reveal>
       <h2 id={`${id}-title`} className="type-title">
         {title}
       </h2>

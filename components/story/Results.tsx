@@ -19,7 +19,7 @@ export default function Results({ project }: { project: Project }) {
     <>
       <div className="wins story-wins">
         {project.results.map((result, i) => (
-          <div key={result} className="win">
+          <div key={result} className="win" data-reveal>
             <div className="win-result" data-result-label>
               {resultLabels[i]}
             </div>

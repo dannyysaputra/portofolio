@@ -16,7 +16,7 @@ export default function Contact({ shape }: { shape: number }) {
   return (
     <section id={SECTION_ID} aria-labelledby={`${SECTION_ID}-title`} data-cloud-shape={shape}>
       <SectionHead id={SECTION_ID} title={head?.title ?? "Contact"} sub={head?.sub} tryHint={head?.tryHint} />
-      <div className="flex flex-col gap-3.5">
+      <div className="flex flex-col gap-3.5" data-contact-block data-reveal>
         <div data-contact-links className="flex flex-wrap items-center gap-2.5">
           {contactLinks.map((link, index) => (
             <Button

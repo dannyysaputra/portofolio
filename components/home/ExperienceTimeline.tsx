@@ -64,7 +64,7 @@ export default function ExperienceTimeline({ months, rows, study, ticks }: Props
   const renderRow = (row: TimelineRow, isStudy: boolean) => {
     const active = month.active.includes(row.id);
     return (
-      <div key={row.id} className={`gantt-row${isStudy ? " gantt-study" : ""}`} data-row={row.id} data-active={active}>
+      <div key={row.id} className={`gantt-row${isStudy ? " gantt-study" : ""}`} data-row={row.id} data-active={active} data-reveal>
         <div className="job">
           <h3 className="type-heading">
             {row.company}
