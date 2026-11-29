@@ -203,3 +203,30 @@ export const PRODUCTS: Product[] = [
 ];
 
 export const PAYOUT_SHARE_PERCENT = 70;
+
+/** Every line the Payments demo shows besides the products above. Prices arrive already written out ("$12"). */
+export const paymentsCopy = {
+  title: "Admin",
+  status: { idle: "Up to date", busy: "Receiving" },
+  renews: "Renews on its own",
+  oneTime: "One-time purchase",
+  tiles: ["Purchases", "Active subscriptions", "Paid out automatically"],
+  clear: "Clear the ledger",
+  note: `Sample prices. In this sample ${PAYOUT_SHARE_PERCENT}% of each purchase is paid out.`,
+  /** The lines on the admin screen's ledger. */
+  ledger: {
+    purchase: (name: string) => `Purchase: ${name}`,
+    subscription: "Subscription started",
+    active: "Active",
+    payout: "Payout sent through Wise",
+  },
+  checking: (name: string) => `Checking the payment for: ${name}`,
+  recorded: (name: string, price: string) => `Recorded: ${name}, ${price}.`,
+  checkingSub: "Checking the subscription...",
+  subActive: "Active. It will renew on its own.",
+  noSub: "One-time purchase, so there is nothing to start.",
+  paying: "Creating the payout through Wise...",
+  paid: (amount: string) => `${amount} sent. No manual transfer.`,
+  updating: "Updating the admin numbers...",
+  updated: "The admin screen shows the new totals.",
+};
