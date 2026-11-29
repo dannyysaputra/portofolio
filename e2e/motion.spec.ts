@@ -25,6 +25,17 @@ const toBottom = async (page: Page) => {
   await page.waitForTimeout(300);
 };
 
+// The plan's check counts running animations. At the bottom of the page a
+// scroll-timeline animation (the progress bar) reports "finished", not
+// "running", so that count alone stays 0 even if the reduced-motion switch is
+// gone. Also require that no animation exists at all.
+const noAnimations = async (page: Page) =>
+  expect(
+    await page.evaluate(() =>
+      document.getAnimations().map((a) => `${(a as CSSAnimation).animationName ?? "?"}:${a.playState}`),
+    ),
+  ).toEqual([]);
+
 test.describe("under reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
@@ -35,6 +46,7 @@ test.describe("under reduced motion", () => {
       () => document.getAnimations().filter((a) => a.playState === "running").length,
     );
     expect(running).toBe(0);
+    await noAnimations(page);
     const opacities = await page.locator("[data-reveal]").evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
     expect(opacities.length).toBeGreaterThan(0);
     expect(opacities.every((o) => o === "1")).toBe(true);
@@ -50,6 +62,7 @@ test.describe("under reduced motion", () => {
       () => document.getAnimations().filter((a) => a.playState === "running").length,
     );
     expect(running).toBe(0);
+    await noAnimations(page);
     const opacities = await page.locator("[data-reveal]").evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
     expect(opacities.length).toBeGreaterThan(0);
     expect(opacities.every((o) => o === "1")).toBe(true);
