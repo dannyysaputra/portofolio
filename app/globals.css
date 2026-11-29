@@ -1371,6 +1371,77 @@
     color: var(--color-accent);
   }
 
+  /* Arabicara: words to pick, the lesson screen, and the sound wave of the word's audio. */
+  .words {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .words .pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 4px;
+  }
+  .words .pick span {
+    font-size: 1.625rem;
+    line-height: 1.5;
+  }
+  .words .pick small {
+    color: var(--color-muted);
+    font-size: 0.71875rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .arabicara-lesson {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 10px;
+    padding: 18px;
+    border-radius: var(--radius-tile);
+    background: var(--color-surface-2);
+    text-align: center;
+  }
+  .arabicara-word {
+    font-size: 4.125rem;
+    line-height: 1.35;
+  }
+  .arabicara-latin {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+  .arabicara-meaning {
+    color: var(--color-muted);
+  }
+  .arabicara-wave {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 56px;
+    margin-top: 14px;
+  }
+  .arabicara-wave span {
+    width: 4px;
+    border-radius: var(--radius-tag);
+    background: var(--color-line);
+    transition:
+      height 0.3s,
+      background-color 0.3s;
+  }
+  .arabicara-wave:not([data-wave="flat"]) span {
+    background: var(--color-ok);
+  }
+  .arabicara-library {
+    margin-top: 10px;
+    color: var(--color-muted);
+    font-size: 0.78125rem;
+  }
+
   /* Narrow desktops and tablets: the steps move under the controls and the device. */
   @media (max-width: 1280px) {
     .play {
@@ -1653,6 +1724,12 @@
   }
 }
 
+@keyframes arabicara-beat {
+  to {
+    transform: scaleY(0.35);
+  }
+}
+
 @keyframes depth-in {
   from {
     opacity: 0;
@@ -1685,6 +1762,14 @@
   }
   .kasep-dish {
     animation: kasep-rise 0.35s both;
+  }
+
+  /* Arabicara: the bars beat while the word plays, every other one a little later. */
+  .arabicara-wave[data-wave="playing"] span {
+    animation: arabicara-beat 0.45s ease-in-out infinite alternate;
+  }
+  .arabicara-wave[data-wave="playing"] span:nth-child(odd) {
+    animation-delay: 0.2s;
   }
 
   @supports (animation-timeline: view()) {
@@ -1736,6 +1821,9 @@
   }
   .pick:hover {
     transform: none;
+  }
+  .arabicara-wave span {
+    transition: none;
   }
   .teaser:hover,
   .teaser:hover .teaser-go svg {

@@ -174,19 +174,19 @@ test("the run button reports the run with the project it belongs to", async ({ p
 });
 
 test("a run on one tab keeps going while another tab is open", async ({ page }) => {
-  // The other tab is Arabicara, still a stand-in that does nothing until
-  // pressed. (Kasep, the first tab, is a real demo now and runs by itself.)
+  // The other tab is AI Screening, still a stand-in that does nothing until
+  // pressed. (Kasep and Arabicara are real demos now and run by themselves.)
   const other = () =>
-    page.locator('#projects [data-demo="arabicara"] [data-step]').evaluateAll((els) => els.map((el) => el.getAttribute("data-state")));
+    page.locator('#projects [data-demo="ai-screening-service"] [data-step]').evaluateAll((els) => els.map((el) => el.getAttribute("data-state")));
   await page.clock.install();
   await home(page);
   await stopClock(page);
-  await pick(page, /^Arabicara/);
-  await expect(page.locator('#projects [data-demo="arabicara"] [data-step]')).toHaveCount(3);
+  await pick(page, /^AI Screening/);
+  await expect(page.locator('#projects [data-demo="ai-screening-service"] [data-step]')).toHaveCount(3);
   await openStub(page);
   await runButton(page).click();
   await expect.poll(() => states(page)).toEqual(["on", "idle", "idle", "idle"]);
-  await pick(page, /^Arabicara/);
+  await pick(page, /^AI Screening/);
   await expect(page.locator(demo)).toBeHidden();
   // The other demo has its own steps and is untouched.
   expect(await other()).toEqual(["idle", "idle", "idle"]);

@@ -69,6 +69,21 @@ export const WORDS: { ar: string; latin: string; meaning: string }[] = [
   { ar: "قلم", latin: "qalam", meaning: "pen" },
 ];
 
+/** Every line the Arabicara demo shows besides the sample words above. */
+export const arabicaraCopy = {
+  status: { lesson: "Lesson", fresh: "New word", playing: "Playing" },
+  playAgain: "Play again",
+  noAudio: "No audio yet.",
+  saving: (latin: string) => `Saving "${latin}"...`,
+  saved: (latin: string, meaning: string) => `Saved: ${latin} (${meaning}).`,
+  generating: "Generating the audio...",
+  ready: "Audio ready. Nobody had to record it.",
+  storing: "Storing the file...",
+  stored: "Stored. The app can play it now.",
+  library: (made: number, total: number) => `Words with audio in this sample: ${made} of ${total}`,
+  silent: "No Arabic voice on this device, so this preview is silent.",
+};
+
 // AI Screening
 export const REQUIREMENTS: string[] = ["Python", "REST APIs", "PostgreSQL", "Docker", "Cloud deployment", "Testing"];
 
