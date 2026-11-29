@@ -103,6 +103,32 @@ export const CVS: Cv[] = [
   },
 ];
 
+/** Every line the AI Screening demo shows besides the sample CVs above. */
+export const screeningCopy = {
+  job: "Backend Engineer",
+  status: {
+    idle: (count: number) => `${count} CVs waiting`,
+    busy: "Screening",
+    done: "Ranked",
+  },
+  button: {
+    idle: (count: number) => `Screen ${count} CVs`,
+    busy: "Screening...",
+    done: "Screen again",
+  },
+  /** What a CV shows in place of a score before it has one. */
+  noScore: "–",
+  needs: (skill: string) => `needs ${skill}`,
+  noRequirements: "Switch on at least one requirement.",
+  reading: (count: number) => `Reading ${count} CVs...`,
+  read: (count: number) => `${count} CVs read.`,
+  checking: (count: number) => `Checking ${count} ${count === 1 ? "requirement" : "requirements"}...`,
+  compared: (skills: string[]) => `Compared against: ${skills.join(", ")}.`,
+  ranking: "Ranking the candidates...",
+  bestFit: (name: string, score: number) => `Best fit: ${name} at ${score}%.`,
+  rawLabel: "See what the platform receives",
+};
+
 // Lead discovery
 export const COMPANIES: { name: string; does: string; note: string }[] = [
   {

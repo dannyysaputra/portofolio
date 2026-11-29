@@ -1442,6 +1442,92 @@
     font-size: 0.78125rem;
   }
 
+  /* AI Screening: the job's requirements as pills, then each CV with its score, its bar and its skills. */
+  .reqs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .reqs .pick {
+    padding: 7px 13px;
+    border-radius: var(--radius-control);
+    font-size: 0.84375rem;
+    font-weight: 600;
+  }
+  .cvs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 10px;
+  }
+  .cv {
+    padding: 10px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface-2);
+  }
+  .cv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .cv-head b {
+    font-family: var(--font-display);
+    font-size: 1.03125rem;
+  }
+  .cv-score {
+    color: var(--color-muted);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .cv[data-done] .cv-score {
+    color: var(--color-ok);
+  }
+  .cv p {
+    color: var(--color-muted);
+    font-size: 0.78125rem;
+  }
+  .meter {
+    height: 6px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: var(--radius-tag);
+    background: var(--color-line);
+  }
+  .meter i {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-tag);
+    background: var(--color-ok);
+    transition: width 0.6s;
+  }
+  .cv-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .cv-tags span {
+    padding: 1px 8px;
+    border: 1px solid var(--color-ok);
+    border-radius: var(--radius-tag);
+    color: var(--color-ok);
+    font-size: 0.71875rem;
+  }
+  .cv-tags span[data-gap] {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  /* No mouse: the requirement pills grow to a thumb-sized target. */
+  @media (pointer: coarse) {
+    .reqs .pick {
+      min-height: 44px;
+    }
+  }
+
   /* Narrow desktops and tablets: the steps move under the controls and the device. */
   @media (max-width: 1280px) {
     .play {
@@ -1611,6 +1697,9 @@
     }
     .dot-caption,
     .replay {
+      min-height: 44px;
+    }
+    .reqs .pick {
       min-height: 44px;
     }
     .dock {
@@ -1822,7 +1911,8 @@
   .pick:hover {
     transform: none;
   }
-  .arabicara-wave span {
+  .arabicara-wave span,
+  .meter i {
     transition: none;
   }
   .teaser:hover,
