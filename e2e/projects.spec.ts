@@ -521,6 +521,17 @@ test("the projects section has no accessibility violations", async ({ page }) =>
   await home(page);
   await pick(page, /^Lead discovery/);
   await expect(page.locator(open)).toHaveAttribute("data-demo", "lead-discovery-automation");
+  // Each new brief fades in over 0.35s (kasep-rise). On a busy machine axe once read a
+  // brief's labels half-faded and reported their contrast (Task 27 verify). Wait for
+  // the finite animations in the section to end; endless ones never fade text.
+  await page.locator("#projects").evaluate((el) =>
+    Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const results = await new AxeBuilder({ page }).include("#projects").analyze();
   expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([]);
 });
