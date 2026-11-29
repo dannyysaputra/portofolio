@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scheduleDeferredLoad } from "./use-deferred-load";
+import { EARLY_INTERACTION_FLAG, earlyInteractionScript } from "./early-interaction";
 
 type Listener = () => void;
 
@@ -151,5 +152,39 @@ describe("scheduleDeferredLoad", () => {
     cancel();
     vi.advanceTimersByTime(1000);
     expect(onReady).not.toHaveBeenCalled();
+  });
+});
+
+describe("an interaction before the page's script runs", () => {
+  it("counts: the loader goes straight to the idle wait without listening", () => {
+    const env = setup("complete");
+    env.win[EARLY_INTERACTION_FLAG] = true;
+    const onReady = vi.fn();
+    scheduleDeferredLoad(onReady);
+    expect(env.count()).toBe(0);
+    env.runIdle();
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it("is recorded by the inline script on the first trigger, and only once", () => {
+    const env = setup("loading");
+    new Function(earlyInteractionScript)();
+    expect(env.win[EARLY_INTERACTION_FLAG]).toBeUndefined();
+    expect(env.count()).toBe(6);
+    env.fire("keydown");
+    expect(env.win[EARLY_INTERACTION_FLAG]).toBe(true);
+    expect(env.count()).toBe(0);
+  });
+
+  it("without one, the loader still waits for an interaction", () => {
+    const env = setup("complete");
+    new Function(earlyInteractionScript)();
+    const onReady = vi.fn();
+    scheduleDeferredLoad(onReady);
+    env.runIdle();
+    expect(onReady).not.toHaveBeenCalled();
+    env.fire("wheel");
+    env.runIdle();
+    expect(onReady).toHaveBeenCalledTimes(1);
   });
 });

@@ -2361,7 +2361,24 @@
     }
   }
 
-  /* Reading progress: fills left to right on a scroll timeline, empty without one. */
+  /* The not-found page: one centred column on the page ground. */
+  .not-found {
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    gap: 20px;
+    max-width: 40rem;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 48px 16px;
+  }
+  .not-found p {
+    color: var(--color-muted);
+  }
+
+  /* Reading progress: fills left to right on a scroll timeline. Where there is
+     none, or under reduced motion (which switches the animation off), the
+     script in components/shell/ProgressBar.tsx sets --p on scroll instead. */
   .progress-bar {
     position: fixed;
     left: 0;
@@ -2371,7 +2388,7 @@
     height: 3px;
     background: var(--color-accent);
     transform-origin: 0 50%;
-    transform: scaleX(0);
+    transform: scaleX(var(--p, 0));
     pointer-events: none;
   }
   @supports (animation-timeline: scroll()) {
@@ -2528,7 +2545,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   /* The one switch: no animation and no transition anywhere, the progress bar
-     and the scroll reveals included. Reveals then simply show their content. */
+     and the scroll reveals included. Reveals then simply show their content;
+     the progress bar follows the scroll through its script (--p). */
   *,
   *::before,
   *::after {

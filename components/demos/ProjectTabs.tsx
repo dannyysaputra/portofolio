@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { projects, projectsCopy } from "@/data/projects";
 import { useIntent } from "@/lib/use-intent";
 import { demos } from "./registry";
@@ -9,6 +9,25 @@ const tabId = (slug: string) => `project-tab-${slug}`;
 // Not `demo-<slug>`: that is the hash of a link to the demo, and the browser
 // would try to scroll to a panel that may still be hidden.
 const panelId = (slug: string) => `project-panel-${slug}`;
+
+/**
+ * The open tab is kept in the history entry, so Back from a story finds the
+ * project the visitor left from. Not in the URL: a hash would be read as a
+ * link to the demo and scroll the page. Next.js keeps its own keys in the
+ * same object, so they are copied along.
+ */
+const HISTORY_KEY = "projectTab";
+function rememberTab(slug: string): void {
+  try {
+    window.history.replaceState({ ...(window.history.state ?? {}), [HISTORY_KEY]: slug }, "");
+  } catch {
+    // A browser that refuses (too many calls) only loses the restore on Back.
+  }
+}
+function rememberedTab(): string | null {
+  const saved: unknown = window.history.state?.[HISTORY_KEY];
+  return typeof saved === "string" && projects.some((project) => project.slug === saved) ? saved : null;
+}
 
 /**
  * Which tab a key press moves to, or -1 when the key is not one the tabs
@@ -34,6 +53,7 @@ function targetIndex(key: string, index: number, last: number): number {
  * time its tab is opened and stays mounted, hidden, when another tab is
  * picked, so coming back finds it as it was left. A link to `#demo-<slug>`
  * anywhere on the page opens that tab and brings the section into view.
+ * The open tab is restored when the visitor comes Back to the page.
  */
 export default function ProjectTabs() {
   const first = projects[0].slug;
@@ -44,14 +64,24 @@ export default function ProjectTabs() {
   const open = (slug: string) => {
     setActive(slug);
     setOpened((list) => (list.includes(slug) ? list : [...list, slug]));
+    rememberTab(slug);
   };
 
-  useIntent("demo", (intent) => {
+  // Before the first paint, and before the hash intent below, which wins.
+  useLayoutEffect(() => {
+    const saved = rememberedTab();
+    if (saved && saved !== first) open(saved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
+  }, []);
+
+  useIntent("demo", (intent, { initial }) => {
     if (intent.kind !== "demo") return;
     // A project that does not exist is not an error; the link just does nothing.
     if (!projects.some((project) => project.slug === intent.slug)) return;
     open(intent.slug);
     root.current?.closest("section")?.scrollIntoView();
+    // Keyboard focus follows the link to the tab it opened (see useIntent).
+    if (!initial) document.getElementById(tabId(intent.slug))?.focus({ preventScroll: true });
   });
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

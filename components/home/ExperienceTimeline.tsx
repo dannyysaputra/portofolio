@@ -41,20 +41,24 @@ const percent = (value: number) => `${value.toFixed(3)}%`;
 /**
  * The slider and the rows it lights up. All words and positions arrive as
  * props; the only state is the selected month, which starts on the last one.
- * A `#when-YYYY-MM` link selects that month and brings the section into view.
+ * A `#when-YYYY-MM` link selects that month, brings the section into view
+ * and moves keyboard focus to the slider.
  */
 export default function ExperienceTimeline({ months, rows, study, ticks }: Props) {
   const last = months.length - 1;
   const [selected, setSelected] = useState(last);
   const root = useRef<HTMLDivElement>(null);
+  const slider = useRef<HTMLInputElement>(null);
 
-  useIntent("month", (intent) => {
+  useIntent("month", (intent, { initial }) => {
     if (intent.kind !== "month") return;
     const index = months.findIndex((month) => month.ym === intent.ym);
     // A month outside the timeline is not an error; the link just does nothing.
     if (index === -1) return;
     setSelected(index);
     root.current?.closest("section")?.scrollIntoView();
+    // Keyboard focus follows the link to the slider it moved (see useIntent).
+    if (!initial) slider.current?.focus({ preventScroll: true });
   });
 
   const index = Math.min(Math.max(selected, 0), last);
@@ -114,6 +118,7 @@ export default function ExperienceTimeline({ months, rows, study, ticks }: Props
               ))}
             </div>
             <input
+              ref={slider}
               type="range"
               min={0}
               max={last}

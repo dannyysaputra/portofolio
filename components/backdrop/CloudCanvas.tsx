@@ -136,6 +136,7 @@ export default function CloudCanvas() {
     let targets = queryTargets();
     requery.current = () => {
       targets = queryTargets();
+      wake();
     };
 
     let W = 0, H = 0;
@@ -160,14 +161,24 @@ export default function CloudCanvas() {
       return progressTarget(window.scrollY, document.documentElement.scrollHeight - H, SHAPE_COUNT);
     };
 
-    let cur = 0, shown = -1, state = "", raf = 0, blankRendered = false;
+    let cur = 0, shown = -1, state = "", raf = 0, blankRendered = false, sleeping = false;
     const t0 = performance.now();
+
+    // A faded-out, settled cloud stops its frame loop, so it reads no layout
+    // until something that can bring it back happens: a scroll, a resize, a
+    // page change or the tab coming back.
+    const wake = () => {
+      if (!sleeping || document.hidden) return;
+      sleeping = false;
+      raf = requestAnimationFrame(frame);
+    };
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       if (targets.anchor && !targets.anchor.isConnected) targets = queryTargets();
 
-      cur += (target() - cur) * BLEND;
+      const goal = target();
+      cur += (goal - cur) * BLEND;
       if (Math.abs(cur - shown) > 0.0005) {
         shown = cur;
         const i = Math.min(Math.floor(cur), shapes.length - 2), m = cur - i, A = shapes[i], B = shapes[i + 1];
@@ -212,9 +223,16 @@ export default function CloudCanvas() {
       cloud.rotation.y = time * 0.12 + cur * 1.3;
       cloud.rotation.x = 0.22 + Math.sin(time * 0.3) * 0.05;
 
-      // Once faded out, one blank frame is enough until it shows again.
+      // Once faded out, one blank frame is enough until it shows again. When
+      // the shape has also settled, nothing changes until the page moves.
       if (material.opacity <= 0.001) {
-        if (blankRendered) return;
+        if (blankRendered) {
+          if (Math.abs(goal - cur) < 0.001) {
+            cancelAnimationFrame(raf);
+            sleeping = true;
+          }
+          return;
+        }
         blankRendered = true;
       } else blankRendered = false;
       renderer.render(scene, camera);
@@ -222,15 +240,20 @@ export default function CloudCanvas() {
 
     const onVisibility = () => {
       cancelAnimationFrame(raf);
+      sleeping = false;
       if (!document.hidden) raf = requestAnimationFrame(frame);
     };
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("resize", wake);
     if (!document.hidden) raf = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("resize", wake);
       requery.current = () => {};
       scene.remove(cloud);
       geometry.dispose();

@@ -128,12 +128,21 @@ test("a hash that asks for nothing real is ignored", async ({ page }) => {
 
 test("a month link works after the page has loaded, and again after the slider moved", async ({ page }) => {
   await page.goto("/");
+  // The probe goes in only once React has hydrated, and outside the markup it
+  // hydrates: a node slipped into #about before then is a hydration mismatch
+  // (React error #418), which the fixture's console guard fails on.
+  await page.waitForFunction(() => {
+    const first = document.querySelector('#projects [role="tab"]');
+    return !!first && Object.keys(first).some((key) => key.startsWith("__reactProps"));
+  });
   await page.evaluate(() => {
+    const box = document.createElement("div");
     const link = document.createElement("a");
     link.href = "#when-2025-01";
     link.textContent = "January";
     link.id = "probe";
-    document.querySelector("#about")!.prepend(link);
+    box.append(link);
+    document.body.append(box);
   });
   await page.locator("#probe").click();
   await expect(page.locator("[data-month]")).toHaveText("January 2025");
@@ -193,4 +202,27 @@ test("under reduced motion the bars change without a transition", async ({ page 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   expect(await page.locator('[data-row="m101"] .bar').evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
+});
+
+// A month link scrolls to the timeline and moves it. Focus has to follow to
+// the slider: nothing carries the id `when-YYYY-MM`, so the browser would
+// leave it on the link, now off screen.
+test("a month link moves keyboard focus to the slider", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => {
+    const first = document.querySelector('#projects [role="tab"]');
+    return !!first && Object.keys(first).some((key) => key.startsWith("__reactProps"));
+  });
+  await page.getByRole("button", { name: /^Laravel/ }).click();
+  const link = page.locator('[data-proof] a[href="#when-2025-03"]');
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-month]")).toHaveText("March 2025");
+  await expect(page.getByLabel("Month on the timeline")).toBeFocused();
+});
+
+test("opening the page on a month link does not take the focus", async ({ page }) => {
+  await page.goto("/#when-2025-12");
+  await expect(page.locator("[data-month]")).toHaveText("December 2025");
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
 });

@@ -606,3 +606,46 @@ test("coming back to a tab finds the same demo, not a new one", async ({ page })
   await expect(page.locator(`${open} [data-status]`)).toHaveAttribute("data-seen", "yes");
   await expect(page.locator(`${open} [data-status]`)).toHaveText("Recipes");
 });
+
+// A demo link scrolls to the projects and opens a tab. Focus has to follow:
+// nothing on the page carries the id `demo-<slug>`, so the browser leaves it on
+// the link, now off screen, and the next Tab would land back in Skills.
+test("a demo link moves keyboard focus to the tab it opens, every time it is used", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await home(page);
+  await page.getByRole("button", { name: /^Wise API/ }).click();
+  const link = page.locator('[data-proof] a[href="#demo-subscription-payments-payouts"]');
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(selected)).toHaveText(/^Payments & payouts/);
+  await expect(page.locator("#project-tab-subscription-payments-payouts")).toBeFocused();
+  // Same link, same hash: no hashchange, and focus still moves.
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#project-tab-subscription-payments-payouts")).toBeFocused();
+});
+
+test("opening the page on a demo link does not take the focus", async ({ page }) => {
+  await home(page, "/#demo-arabicara");
+  await expect(page.locator(selected)).toHaveText(/^Arabicara/);
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+});
+
+// D2: stories are routes so that Back works. Back must also find the project
+// the visitor was looking at, not the first tab.
+for (const [slug, name] of [
+  ["subscription-payments-payouts", /^Payments & payouts/],
+  ["arabicara", /^Arabicara/],
+] as const) {
+  test(`Back from the ${slug} story finds its tab still open`, async ({ page }) => {
+    await home(page);
+    await pick(page, name);
+    await page.locator(`${open} [data-story-link]`).click();
+    await expect(page).toHaveURL(new RegExp(`/projects/${slug}$`));
+    await expect(page.locator("h1")).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator(selected)).toHaveText(name);
+    await expect(page.locator(open)).toHaveAttribute("data-demo", slug);
+  });
+}

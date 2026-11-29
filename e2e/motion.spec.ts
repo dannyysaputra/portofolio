@@ -165,3 +165,20 @@ test("the progress bar fills with the scroll of the page", async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect.poll(scale).toBeGreaterThan(0.95);
 });
+
+// Under reduced motion the CSS scroll timeline is switched off with every
+// other animation, and some browsers have no scroll timelines at all. The bar
+// is a reading aid, not motion, so the page's script keeps it filled there.
+test("the progress bar still fills under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const scale = () =>
+    page.locator(".progress-bar").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+  expect(await scale()).toBeLessThan(0.05);
+  await page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2));
+  await expect.poll(scale).toBeGreaterThan(0.4);
+  expect(await scale()).toBeLessThan(0.6);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(scale).toBeGreaterThan(0.95);
+  await noAnimations(page);
+});

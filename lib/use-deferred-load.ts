@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-const TRIGGERS = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
+import { TRIGGERS, hadEarlyInteraction } from "./early-interaction";
 
 // Calls onReady once, after the visitor's first interaction (pointer, touch,
 // wheel, scroll, key), the page load, and a spell of browser idle time.
-// Visitors who never interact never trigger it. Returns a cancel function
+// An interaction before hydration counts too: the root layout's inline script
+// records it (lib/early-interaction.ts). Visitors who never interact never
+// trigger it. Returns a cancel function
 // that removes every listener and pending callback.
 export function scheduleDeferredLoad(onReady: () => void): () => void {
   let cancelled = false;
@@ -25,7 +26,8 @@ export function scheduleDeferredLoad(onReady: () => void): () => void {
     if (document.readyState === "complete") scheduleIdle();
     else window.addEventListener("load", scheduleIdle, { once: true });
   };
-  TRIGGERS.forEach((t) => window.addEventListener(t, onFirstInteraction, { passive: true, once: true }));
+  if (hadEarlyInteraction()) onFirstInteraction();
+  else TRIGGERS.forEach((t) => window.addEventListener(t, onFirstInteraction, { passive: true, once: true }));
 
   return () => {
     cancelled = true;

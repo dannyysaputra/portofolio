@@ -347,3 +347,30 @@ test("under reduced motion the next-story card does not lift on hover", async ({
   await card.hover();
   expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
 });
+
+// The 404 page is the site's own: indigo, one heading, a way back, and the
+// layout's skip link has a target. A fresh context, not `page`: the browser
+// logs the 404 response as a console error, which the shared fixture fails on.
+test("an unknown story shows the site's own not-found page with a way back", async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const res = await page.goto("/projects/nope");
+  expect(res?.status()).toBe(404);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText("Page not found");
+  await expect(page.locator("main#main")).toHaveCount(1);
+  await expect(page.locator('main a[href="/"]')).toHaveText("Back to the portfolio");
+  const colours = await page.evaluate(() => ({
+    html: getComputedStyle(document.documentElement).backgroundColor,
+    body: getComputedStyle(document.body).backgroundColor,
+  }));
+  expect(colours.html).not.toBe("rgb(255, 255, 255)");
+  expect(colours.body).not.toBe("rgb(255, 255, 255)");
+  // The story route names its own miss ("Story not found"), not Next's "404: ...".
+  await expect(page).toHaveTitle(/^Story not found \| /);
+  // Any other unknown address gets the same page.
+  expect((await page.goto("/nope"))?.status()).toBe(404);
+  await expect(page.locator("h1")).toHaveText("Page not found");
+  await expect(page).toHaveTitle(/^Page not found \| /);
+  await context.close();
+});

@@ -52,3 +52,10 @@ export const sections: SectionCopy[] = [
 export const sectionsNavLabel = "Sections";
 
 export const skipLinkLabel = "Skip to content";
+
+/** The page for an address that does not exist (app/not-found.tsx). */
+export const notFoundCopy = {
+  title: "Page not found",
+  body: "There is nothing at this address. The projects, the stories and the rest are on the main page.",
+  back: "Back to the portfolio",
+};

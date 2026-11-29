@@ -606,6 +606,18 @@ for (const [width, touch] of [[390, false], [1180, true], [1440, false]] as cons
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(touch);
     await page.clock.runFor(AUTO_MS + RUN_MS);
     await expect(briefs(page)).toHaveCount(5);
+    // The last brief is still rising in (a CSS animation the paused clock does
+    // not hold), and a box read mid-rise is off by a sub-pixel. Measure the
+    // laid-out page: wait for every finite animation to end first.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.timeline instanceof DocumentTimeline)
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+    );
     const small = await page
       .locator(`${demo} [data-companies] button, ${demo} [data-decision]`)
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));

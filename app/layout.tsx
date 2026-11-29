@@ -6,6 +6,7 @@ import ClickTracker from "@/components/analytics/ClickTracker";
 import Backdrop from "@/components/backdrop/Backdrop";
 import { profile } from "@/data/profile";
 import { skipLinkLabel } from "@/data/sections";
+import { earlyInteractionScript } from "@/lib/early-interaction";
 
 // Plus Jakarta Sans: designed in Indonesia by Tokotype for Jakarta's city identity.
 // Chosen for brand fit (a Bandung-based engineer), warmth, and readability for
@@ -77,6 +78,8 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${display.variable}`}>
       <body>
+        {/* Records an interaction that lands before hydration, for the 3D backdrop's loader. */}
+        <script dangerouslySetInnerHTML={{ __html: earlyInteractionScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
