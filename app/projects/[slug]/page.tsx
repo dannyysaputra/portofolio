@@ -9,8 +9,10 @@ import Learned from "@/components/story/Learned";
 import NextStory from "@/components/story/NextStory";
 import Results from "@/components/story/Results";
 import StoryDock from "@/components/story/StoryDock";
+import StoryFlow from "@/components/story/StoryFlow";
 import StoryHero from "@/components/story/StoryHero";
 import StoryRail from "@/components/story/StoryRail";
+import TryHint from "@/components/ui/TryHint";
 import { projects, storyCopy, storyParts, type Project } from "@/data/projects";
 import { nextProject, storySections } from "@/lib/story";
 
@@ -37,8 +39,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-/** A part of the story after the opening: its h2, an optional line under it, then its content. */
-function Part({ id, title, sub, children }: { id: string; title: string; sub?: string; children: React.ReactNode }) {
+/**
+ * A part of the story after the opening: its h2, an optional line under it,
+ * an optional "Try it" hint, then its content.
+ */
+function Part({
+  id,
+  title,
+  sub,
+  tryHint,
+  children,
+}: {
+  id: string;
+  title: string;
+  sub?: string;
+  tryHint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="story-part">
       <div>
@@ -46,24 +63,27 @@ function Part({ id, title, sub, children }: { id: string; title: string; sub?: s
           {title}
         </h2>
         {sub ? <p className="story-sub">{sub}</p> : null}
+        {tryHint ? <TryHint>{tryHint}</TryHint> : null}
       </div>
       {children}
     </section>
   );
 }
 
-// The steps in order, each with its plain sentence. Task 20 turns this into
-// the step-through; without JavaScript the list is what the reader gets.
-function Steps({ project }: { project: Project }) {
+// Without JavaScript the step-through cannot switch steps, so the reader gets
+// every step with its sentence as a plain list instead.
+function StepsWithoutScript({ project }: { project: Project }) {
   return (
-    <ol className="steps" data-story-steps>
-      {project.showcase.steps.map((step) => (
-        <li key={step.title}>
-          <b>{step.title}</b>
-          <p>{step.note}</p>
-        </li>
-      ))}
-    </ol>
+    <noscript>
+      <ol className="steps">
+        {project.showcase.steps.map((step) => (
+          <li key={step.title}>
+            <b>{step.title}</b>
+            <p>{step.note}</p>
+          </li>
+        ))}
+      </ol>
+    </noscript>
   );
 }
 
@@ -88,8 +108,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         />
       </Part>
 
-      <Part id={storyParts.how.id} title={storyParts.how.label} sub={storyCopy.howSub}>
-        <Steps project={project} />
+      <Part id={storyParts.how.id} title={storyParts.how.label} sub={storyCopy.howSub} tryHint={storyCopy.flow.tryHint}>
+        <StoryFlow steps={project.showcase.steps} />
+        <StepsWithoutScript project={project} />
         <div className="demo-foot">
           <ul className="facts">
             {t.stack.map((tool) => (

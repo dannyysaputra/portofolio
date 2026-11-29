@@ -143,7 +143,8 @@ test("how it works lists the steps, the whole stack and the extra line", async (
   const how = page.locator("#s-how");
   await expect(how).toContainText("Each step in plain words, with the technology behind it.");
   for (const step of kasep.showcase.steps) await expect(how).toContainText(step.title);
-  await expect(how.locator(".facts li")).toHaveText(kasep.technical.stack);
+  // The whole stack row under the step-through (the panel above has its own step chips).
+  await expect(how.locator(".demo-foot .facts li")).toHaveText(kasep.technical.stack);
   await expect(how).toContainText("The whole service is containerised with Docker.");
 });
 

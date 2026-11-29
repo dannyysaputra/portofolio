@@ -2100,6 +2100,67 @@
     color: var(--color-muted);
   }
 
+  /*
+   * The step-through in "How it works" (components/story/StoryFlow.tsx): the
+   * steps and the play button on the left, the picked step's panel beside
+   * them. One column at 900px and below.
+   */
+  .flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 18px 28px;
+    align-items: start;
+  }
+  .flow-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+  }
+  .flow-side .steps {
+    align-self: stretch;
+  }
+  .steps-pick li {
+    padding: 0;
+  }
+  .steps-pick li::before {
+    pointer-events: none;
+  }
+  .steps-pick button {
+    display: block;
+    width: 100%;
+    padding: 13px 14px 13px 46px;
+    border-radius: var(--radius-tile);
+    text-align: left;
+  }
+  .steps-pick button:hover b {
+    color: var(--color-accent);
+  }
+  .flow-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .flow-panel small {
+    color: var(--color-muted);
+  }
+  .flow-panel h3 {
+    font-weight: 700;
+    font-size: 1.5625rem;
+    line-height: 1.15;
+  }
+  .flow-panel p {
+    color: var(--color-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
   /* Two panes: the lit one has the brass edge. */
   .story-ba {
     display: grid;
@@ -2265,6 +2326,7 @@
 
   @media (max-width: 900px) {
     .shell-main > section.story-hero,
+    .flow,
     .story-ba,
     .story-feat,
     .story-shot-row,

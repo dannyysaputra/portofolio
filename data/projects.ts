@@ -535,6 +535,12 @@ export const storyCopy = {
   problemBefore: "Before",
   problemBuilt: "What I built",
   howSub: "Each step in plain words, with the technology behind it.",
+  /** The step-through in "How it works" (components/story/StoryFlow.tsx). */
+  flow: {
+    tryHint: "Pick a step, or play them in order.",
+    play: "Play the steps",
+    stepOf: (step: number, of: number) => `Step ${step} of ${of}`,
+  },
   shotLabel: "The real app",
   shotTitle: "This one is live",
   choicesSub: "What I chose, and what each choice cost.",
