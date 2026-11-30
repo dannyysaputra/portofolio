@@ -62,7 +62,7 @@ export default function Experience({ shape, nowYm }: { shape: number; nowYm: str
     company: education.degree,
     title: education.school,
     range: education.date,
-    duration: `${experienceCopy.gpaLabel} ${education.gpa} / ${education.gpaScale}`,
+    duration: durationLabel(ymIndex(education.end) - ymIndex(education.start) + 1),
     notes: experienceCopy.studyNote,
     ...barPercent(timeline.study, timeline.months),
     // The badge is for jobs; the degree row never shows it.

@@ -79,7 +79,7 @@ test("all five rows read in full in the server HTML, before any script runs", as
     "Oct 2024 – Mar 2025 · 6 months",
     "Near-100% data accuracy",
     "Hospital information system (SIMRS) in Vue.js and Laravel, with lab-equipment integration.",
-    "Aug 2022 – Jul 2026 · GPA 3.87 / 4.00",
+    "Aug 2022 – Sep 2026 · 4 yr 2 mo",
     "My degree. It started before this timeline begins.",
   ]) {
     expect(html, text).toContain(text.replace(/&/g, "&amp;"));

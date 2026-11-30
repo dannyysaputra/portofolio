@@ -11,17 +11,17 @@ export const profile = {
   siteUrl: "https://portofolio-danny.vercel.app",
   profileImageUrl: "/IMG_9498.jpg",
   intro:
-    "I'm a product engineer based in Bandung, Indonesia. I work on backend systems, AI automation, and the product around them. Right now I'm a Product Engineer at Solve Education! and a part-time Backend Developer at Studyo.io.",
+    "I'm a product engineer based in Bandung, Indonesia, with 2+ years of building backend systems, internal tools and AI-powered products end to end. I'm most interested in product engineering, AI automation and backend work, where I can take a product from the problem to production.",
+  /** Under the role on the portrait: what Danny works on, not where. */
+  focus: "Backend and AI automation",
   availability: "Available for freelance and contract projects",
   education: {
     degree: "Informatics Engineering",
     school: "UIN Sunan Gunung Djati Bandung",
     /** "YYYY-MM", used by the timeline. */
     start: "2022-08",
-    end: "2026-07",
-    date: "Aug 2022 – Jul 2026",
-    gpa: "3.87",
-    gpaScale: "4.00",
+    end: "2026-09",
+    date: "Aug 2022 – Sep 2026",
   },
 };
 

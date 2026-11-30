@@ -15,7 +15,7 @@ describe("timeline", () => {
     expect(tl.months).toBe(26);
     expect([row("solve"), row("studyo"), row("m101"), row("medisoft")].map((r) => [r.from, r.to, r.current]))
       .toEqual([[18, 25, true], [15, 25, true], [13, 14, false], [0, 5, false]]);
-    expect([tl.study.from, tl.study.to]).toEqual([0, 21]);
+    expect([tl.study.from, tl.study.to]).toEqual([0, 23]);
   });
   it("grows when viewed later and survives a clock in the past", () => {
     expect(t.buildTimeline(experience, edu, "2027-02").months).toBe(29);
@@ -64,7 +64,7 @@ describe("timeline edges", () => {
   it("starts at the earliest job and keeps data order", () => {
     expect(tl.startYm).toBe("2024-10");
     expect(tl.rows.map((r) => r.id)).toEqual(experience.map((j) => j.id));
-    expect(tl.study).toEqual({ id: "study", from: 0, to: 21, current: false });
+    expect(tl.study).toEqual({ id: "study", from: 0, to: 23, current: false });
   });
   it("keeps current jobs and the degree inside a short timeline", () => {
     const past = t.buildTimeline(experience, edu, "2020-01");
@@ -101,8 +101,8 @@ describe("timeline edges", () => {
     expect(t.monthLabel(tl, 25)).toBe("November 2026");
   });
   it("mentions the degree only while it runs, and no projects in a year without any", () => {
-    expect(t.describeMonth(tl, 21, experience, projects, school)).toBe("Product Engineer at Solve Education! and part-time Backend Developer at Studyo.io, while studying Informatics Engineering.");
-    expect(t.describeMonth(tl, 22, experience, projects, school)).toBe("Product Engineer at Solve Education! and part-time Backend Developer at Studyo.io.");
+    expect(t.describeMonth(tl, 23, experience, projects, school)).toBe("Product Engineer at Solve Education! and part-time Backend Developer at Studyo.io, while studying Informatics Engineering.");
+    expect(t.describeMonth(tl, 24, experience, projects, school)).toBe("Product Engineer at Solve Education! and part-time Backend Developer at Studyo.io.");
     expect(t.describeMonth(tl, 0, experience, projects, school)).toBe("Software Engineer at PT Dwi Medisoft Indonesia, while studying Informatics Engineering.");
   });
   it("leaves out a project that a job already links to", () => {

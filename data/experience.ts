@@ -6,7 +6,6 @@ export const experienceCopy = {
   nowBadge: "Now",
   /** Link from a job to the demo of what was built there. */
   demoLink: "Try what I built there",
-  gpaLabel: "GPA",
   /** Under the degree, which starts before the first job. */
   studyNote: "My degree. It started before this timeline begins.",
 };

@@ -8,17 +8,11 @@ export const about = {
   primaryCta: { label: "Try my projects", href: "#projects" },
   secondaryCta: { label: "Get in touch", href: "#contact" },
   portraitAlt: "Portrait of Danny Suggi Saputra",
-  gpaLabel: "GPA",
-  /** Labels under the five numbers. The numbers themselves are computed from the data. */
+  /** Labels under the four numbers. The numbers themselves are computed from the data. */
   glance: {
     projects: "projects you can try",
-    /** `current` is how many jobs are still running, as a word. */
-    companies: (current: string) => `companies, ${current} of them right now`,
+    companies: "companies worked with",
     skills: "skills, each tied to real work",
     hackfest: (fieldSize: number) => `of ${fieldSize}+ teams at Hackfest`,
-    gpa: (scale: string) => `GPA out of ${scale}`,
   },
 };
-
-/** Small counts spelled out, for sentences such as "two of them right now". */
-export const countWords = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];

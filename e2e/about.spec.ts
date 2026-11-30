@@ -7,31 +7,34 @@ test("About opens the page with Danny himself", async ({ page }) => {
   const img = page.getByAltText("Portrait of Danny Suggi Saputra");
   await expect(img).toBeVisible();
   expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
-  await expect(page.locator("[data-glance] b")).toHaveText(["5", "4", "23", "Top 13", "3.87"]);
-  expect(await page.locator("[data-glance] a").evaluateAll((els) => els.map((e) => e.getAttribute("href")))).toEqual(["#projects", "#experience", "#skills", "#awards", "#experience"]);
+  await expect(page.locator("[data-glance] b")).toHaveText(["5", "4", "23", "Top 13"]);
+  expect(await page.locator("[data-glance] a").evaluateAll((els) => els.map((e) => e.getAttribute("href")))).toEqual(["#projects", "#experience", "#skills", "#awards"]);
   await expect(page.getByRole("link", { name: "Try my projects" })).toHaveAttribute("href", "#projects");
   await expect(page.getByRole("link", { name: "Get in touch" })).toHaveAttribute("href", "#contact");
 });
 
 // Beyond the plan's test: the exact copy, the heading wiring, the portrait at
 // both layouts, and the tilt staying still when motion is not wanted.
-test("the tiles, the study line and the portrait tags read as in the prototype", async ({ page }) => {
+test("the tiles, the intro and the portrait tags read as professional, not as where Danny works now", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.locator("[data-glance] a")).toHaveText([
     /^5\s*projects you can try$/,
-    /^4\s*companies, two of them right now$/,
+    /^4\s*companies worked with$/,
     /^23\s*skills, each tied to real work$/,
     /^Top 13\s*of 650\+ teams at Hackfest$/,
-    /^3\.87\s*GPA out of 4\.00$/,
   ]);
   await expect(page.locator("#about")).toContainText(
-    "Informatics Engineering, UIN Sunan Gunung Djati Bandung · Aug 2022 – Jul 2026 · GPA 3.87 / 4.00",
+    "I'm a product engineer based in Bandung, Indonesia, with 2+ years of building backend systems, internal tools and AI-powered products end to end.",
   );
   await expect(page.locator("#about")).toContainText(
-    "I'm a product engineer based in Bandung, Indonesia. I work on backend systems, AI automation, and the product around them.",
+    "I'm most interested in product engineering, AI automation and backend work, where I can take a product from the problem to production.",
   );
-  await expect(page.locator("[data-cloud-anchor] .portrait-tag")).toHaveText([/^Product Engineer\s*Solve Education!$/, /^Bandung\s*Indonesia$/]);
+  // The opener names no current employer, no school and no GPA.
+  for (const word of ["Solve Education", "Studyo", "GPA", "UIN Sunan Gunung Djati", "right now"]) {
+    await expect(page.locator("#about")).not.toContainText(word);
+  }
+  await expect(page.locator("[data-cloud-anchor] .portrait-tag")).toHaveText([/^Product Engineer\s*Backend and AI automation$/, /^Bandung\s*Indonesia$/]);
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("#about")).toHaveAttribute("aria-labelledby", "about-title");
   await expect(page.locator("h1")).toHaveAttribute("id", "about-title");
@@ -82,7 +85,7 @@ test("every tile and button is at least 44px tall on a phone", async ({ page }) 
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto("/");
   const heights = await page.locator("#about a").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
-  expect(heights.length).toBe(7);
+  expect(heights.length).toBe(6);
   for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
 });
 
