@@ -224,7 +224,7 @@
     scroll-margin-top: 20px;
   }
 
-  /* About: words beside the portrait, the five numbers across the bottom. */
+  /* About: words beside the portrait, the four numbers across the bottom. */
   .shell-main > section.about {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
