@@ -14,6 +14,7 @@ import {
   type Ledger,
   type LedgerLine,
 } from "@/lib/demos/payments";
+import PayoutLab from "./PayoutLab";
 import DemoFrame from "../DemoFrame";
 import { useStepRunner } from "../useStepRunner";
 
@@ -194,6 +195,7 @@ export default function PaymentsDemo({ project }: { project: Project }) {
           </div>
         </>
       }
+      experiment={<PayoutLab />}
       steps={views}
       note={paymentsCopy.note}
       ping={ping}

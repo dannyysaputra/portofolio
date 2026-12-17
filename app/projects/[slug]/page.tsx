@@ -5,6 +5,7 @@ import Shell from "@/components/shell/Shell";
 import SectionSpy from "@/components/shell/SectionSpy";
 import BeforeAfter from "@/components/story/BeforeAfter";
 import Decisions from "@/components/story/Decisions";
+import EngineeringNote from "@/components/story/EngineeringNote";
 import Learned from "@/components/story/Learned";
 import NextStory from "@/components/story/NextStory";
 import Results from "@/components/story/Results";
@@ -136,6 +137,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       <Part id={storyParts.results.id} title={storyParts.results.label} sub={project.card.result}>
         <Results project={project} />
+        <EngineeringNote slug={slug} />
       </Part>
 
       {t.decisions?.length ? (

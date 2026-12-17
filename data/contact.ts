@@ -5,7 +5,7 @@ import { profile } from "./profile";
 // Number taken from the public CV (public/Danny_Suggi_Saputra_CV.pdf).
 export const WHATSAPP_URL = "https://wa.me/6289531519787";
 
-export const WHATSAPP_PREFILL = "Hi Danny, I'd like to talk about a project.";
+export const WHATSAPP_PREFILL = "Hi Danny, I'd like to discuss an opportunity with you.";
 
 export const whatsappHref = `${WHATSAPP_URL}?text=${encodeURIComponent(WHATSAPP_PREFILL)}`;
 

@@ -25,7 +25,7 @@ test("the section says what it is and lists every skill in its group", async ({ 
   await page.goto("/");
   const section = page.locator("#skills");
   await expect(section.locator("h2")).toHaveText("Skills");
-  await expect(section).toContainText("No star ratings. Every skill here points to a project or a job where I used it.");
+  await expect(section).toContainText("I use Node.js and Python for APIs and automation.");
   await expect(section).toContainText("Pick a skill to see the proof.");
   await expect(section.locator("[data-skill-group] > h3")).toHaveText([
     "Web and backend",

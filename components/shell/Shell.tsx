@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export type NavItem = { href: string; label: string; count?: number };
 
 type ShellProps = {
-  /** The side menu, shown above 900px. */
+  /** The homepage masthead or the desktop story menu. */
   rail: ReactNode;
   /** The bottom bar, shown at 900px and below. */
   dock: ReactNode;
@@ -12,7 +12,7 @@ type ShellProps = {
   children: ReactNode;
 };
 
-// The page frame: side menu and content side by side, bottom bar on phones.
+// The homepage and project stories share the same main landmark and mobile dock.
 export default function Shell({ rail, dock, children }: ShellProps) {
   return (
     <>

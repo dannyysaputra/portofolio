@@ -1,3 +1,4 @@
+import { agentCopy } from "@/data/engineering";
 import SectionHead from "@/components/ui/SectionHead";
 import { sections } from "@/data/sections";
 import { skillGroups } from "@/data/skills";
@@ -25,6 +26,11 @@ export default function Skills({ shape }: { shape: number }) {
     <section id={SECTION_ID} aria-labelledby={`${SECTION_ID}-title`} data-cloud-shape={shape}>
       <SectionHead id={SECTION_ID} title={head?.title ?? "Skills"} sub={head?.sub} tryHint={head?.tryHint} />
       <SkillsExplorer groups={groups} />
+      <div className="build-note">
+        <h3 className="type-heading">{agentCopy.title}</h3>
+        <p>{agentCopy.body}</p>
+        <a href="#payout-lab">{agentCopy.link}</a>
+      </div>
     </section>
   );
 }

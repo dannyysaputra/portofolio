@@ -1,9 +1,9 @@
 export const profile = {
   name: "Danny Suggi Saputra",
   displayName: "Danny",
-  role: "Product Engineer",
+  role: "Backend Engineer",
   /** The line under the name in the side menu. */
-  tagline: "Product engineer, Bandung",
+  tagline: "Bandung, Indonesia",
   email: "dannysaputra3003@gmail.com",
   github: "https://github.com/dannyysaputra",
   linkedin: "https://linkedin.com/in/dannyysaputra",
@@ -11,10 +11,8 @@ export const profile = {
   siteUrl: "https://portofolio-danny.vercel.app",
   profileImageUrl: "/IMG_9498.jpg",
   intro:
-    "I'm a product engineer based in Bandung, Indonesia, with 2+ years of building backend systems, internal tools and AI-powered products end to end. I'm most interested in product engineering, AI automation and backend work, where I can take a product from the problem to production.",
-  /** Under the role on the portrait: what Danny works on, not where. */
-  focus: "Backend and AI automation",
-  availability: "Available for freelance and contract projects",
+    "I build backends with Node.js and Python. My work ranges from automating payouts through Wise to building AI tools that help recruiters review CVs.",
+  availability: "I’m looking for a full-time backend role, remote from Indonesia or based in Bandung. I’d consider Jakarta for the right role. I’m also open to part-time work and projects",
   education: {
     degree: "Informatics Engineering",
     school: "UIN Sunan Gunung Djati Bandung",
@@ -47,7 +45,8 @@ export const experience: Job[] = [
     company: "Solve Education!",
     title: "Product Engineer",
     start: "2026-04",
-    notes: "Product engineering and workflow automation for an education technology organization.",
+    notes: "I built a central project tracker and automated CV screening. I also maintain WordPress and work on Solvies’ learning tools, AI education coach and employer dashboard for candidate assessments.",
+    highlight: "Solvies is still in development",
     say: "Product Engineer at Solve Education!",
   },
   {
@@ -55,7 +54,7 @@ export const experience: Job[] = [
     company: "Studyo.io",
     title: "Backend Developer, part-time",
     start: "2026-01",
-    notes: "Backend for in-app purchases, subscriptions, automated payouts, and admin analytics.",
+    notes: "I handle in-app purchases and subscriptions, automate payouts through the Wise API and feed transaction data into BigQuery for admin reports.",
     say: "part-time Backend Developer at Studyo.io",
     projectSlug: "subscription-payments-payouts",
   },
@@ -67,7 +66,6 @@ export const experience: Job[] = [
     end: "2025-12",
     notes: "REST APIs and event-driven services on Kafka for real-time data sync and notifications.",
     say: "Backend Developer at PT Muslim Seratus Satu",
-    highlight: "50% lower system latency",
   },
   {
     id: "medisoft",
@@ -77,7 +75,6 @@ export const experience: Job[] = [
     end: "2025-03",
     notes: "Hospital information system (SIMRS) in Vue.js and Laravel, with lab-equipment integration.",
     say: "Software Engineer at PT Dwi Medisoft Indonesia",
-    highlight: "Near-100% data accuracy",
   },
 ];
 

@@ -4,9 +4,13 @@ The single source of truth for visual decisions. Tokens live in `app/globals.css
 
 ## Direction
 
-A portfolio you can operate, not a sales page. Deep indigo ground, ivory type and one brass accent. Each section has a centrepiece the visitor can try: a demo, a timeline, a skill explorer. Two typefaces: Bricolage Grotesque for headings and result numbers, Plus Jakarta Sans for everything else. Controls are pills; small labels are uppercase.
+A portfolio you can operate, not a sales page. Deep indigo ground, ivory type and one brass accent. Each section has a centrepiece the visitor can try: a demo, a timeline, a skill explorer. Bricolage Grotesque sets the headings and result numbers. Use Plus Jakarta Sans for body text and controls, with one line in italic Georgia for the homepage specialty. Controls are pills; small labels are uppercase.
 
 This look was approved as a working prototype (`docs/superpowers/specs/2026-11-28-playable-portfolio-prototype.html`). It replaces the earlier one-typeface, sentence-case-label rule (plan confirmation C0). Switching back is two edits: `--font-display` and `.type-label`.
+
+## Homepage
+
+The masthead pairs a brass monogram and Danny’s name with section links and a contact action. Story pages keep the side menu. The opener pairs a two-line engineering introduction with a monochrome portrait cut out over a brass disc, fine orbit marks and a hand-drawn flourish. The green dot indicates availability. A ruled row links directly to evidence. Lead with payments, then automation. Keep the production story and the separate reliability exercise clearly identified. On phones keep contact at the top and section links in the bottom bar.
 
 ## Tokens
 
@@ -144,7 +148,7 @@ Section-specific pieces (demo frames, the timeline, the dot field, story panels)
 
 - **Scroll motion** is CSS only: scroll-driven animations (`animation-timeline: view()`) on `[data-reveal]` elements. A part rises 44px and tips upright from 8 degrees (`@keyframes rise-tilt`) between `entry 0%` and `cover 22%`. Where scroll-driven animations are not supported, content is shown at once. Transform and opacity only.
 - **Progress bar**: a 3px `accent` bar fixed at the top of the window, filling left to right on the page's scroll timeline (`scroll(root)`). Without scroll timelines, and under reduced motion (which switches that animation off), a small script sets `--p` on scroll and the bar follows it as `scaleX(var(--p))`.
-- **3D backdrop** is plain three.js (no React renderer): a cloud of brass dots (`accent`, additive blending) on a fixed, click-through canvas behind the shell. It is centred on the portrait in About, then docks under the side menu and moves between six shapes as the visitor scrolls (`lib/cloud/shapes.ts`, `lib/cloud/placement.ts`). Its chunk loads after `window.load`, the visitor's first interaction and idle time. It never loads under reduced motion, save-data, 2 or fewer CPU cores, 2 GB or less device memory, or missing WebGL (`lib/can-render-3d.ts`, `lib/use-deferred-load.ts`).
-- **3D never covers content.** After About it docks under the side menu. It hides when the menu has under 190px free, and when there is no menu (phones).
+- **3D backdrop** is plain three.js (no React renderer): a cloud of brass dots (`accent`, additive blending) on a fixed, click-through canvas behind the shell. It is centred on the portrait in About, then fades on the homepage or docks under the story menu and moves between six shapes as the visitor scrolls (`lib/cloud/shapes.ts`, `lib/cloud/placement.ts`). Its chunk loads after `window.load`, the visitor's first interaction and idle time. It never loads under reduced motion, save-data, 2 or fewer CPU cores, 2 GB or less device memory, or missing WebGL (`lib/can-render-3d.ts`, `lib/use-deferred-load.ts`).
+- **3D never covers content.** After About it hides on the homepage. It hides when the menu has under 190px free, and when there is no menu (phones).
 - **Reduced motion** (`prefers-reduced-motion: reduce`): no autonomous animation, no 3D, no tilt, and every timed demo sequence completes instantly.
 - Pointer tilt (`Tilt`) is mouse only and transform only.

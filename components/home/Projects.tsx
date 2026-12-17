@@ -1,6 +1,6 @@
 import ProjectTabs from "@/components/demos/ProjectTabs";
 import SectionHead from "@/components/ui/SectionHead";
-import { projects, projectsCopy } from "@/data/projects";
+import { featuredProjects as projects, projectsCopy } from "@/data/projects";
 import { sections } from "@/data/sections";
 
 const SECTION_ID = "projects";

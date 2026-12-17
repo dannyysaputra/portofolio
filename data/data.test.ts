@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { projects } from "./projects";
+import { featuredProjects, projects } from "./projects";
 import { profile, experience, awards, certifications } from "./profile";
 import { skillGroups } from "./skills";
 import {
@@ -15,7 +15,8 @@ import {
 } from "./demo-samples";
 
 describe("data", () => {
-  it("orders projects as the tabs show them", () => {
+  it("keeps chronological story order and leads with payments on the homepage", () => {
+    expect(featuredProjects[0].slug).toBe("subscription-payments-payouts");
     expect(projects.map((p) => p.slug)).toEqual(["kasep", "arabicara", "ai-screening-service", "lead-discovery-automation", "subscription-payments-payouts"]);
   });
   it("gives every project a complete showcase", () => {
@@ -25,8 +26,9 @@ describe("data", () => {
   it("dates every job by month", () => {
     expect(experience.map((j) => [j.id, j.start, j.end])).toEqual([["solve", "2026-04", undefined], ["studyo", "2026-01", undefined], ["m101", "2025-11", "2025-12"], ["medisoft", "2024-10", "2025-03"]]);
     expect(experience[1].projectSlug).toBe("subscription-payments-payouts");
-    expect(experience[2].highlight).toBe("50% lower system latency");
-    expect(experience[3].highlight).toBe("Near-100% data accuracy");
+    expect(experience[0].highlight).toContain("still in development");
+    expect(experience[2].notes).toContain("Kafka");
+    expect(experience[3].notes).toContain("lab-equipment");
   });
   it("lists 23 skills in five groups, each proof pointing at something real", () => {
     expect(skillGroups.map((g) => g.name)).toEqual(["Web and backend", "AI and automation", "Data", "Payments", "Cloud and servers"]);
@@ -43,8 +45,8 @@ describe("data", () => {
     expect([h.big, h.rank, h.fieldSize]).toEqual(["Top 13", 13, 650]);
     expect(certifications[0].big).toBe("RHCSA");
   });
-  it("describes Danny as a product engineer and keeps the removed stat out", () => {
-    expect(profile.role).toBe("Product Engineer");
+  it("describes Danny as a backend engineer and keeps the removed stat out", () => {
+    expect(profile.role).toBe("Backend Engineer");
     expect(JSON.stringify({ projects, experience, awards, skillGroups, profile })).not.toContain("40%");
   });
 });

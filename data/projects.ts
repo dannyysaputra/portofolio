@@ -169,20 +169,20 @@ export const projects: Project[] = [
     imageUrl: "/case-studies/arabicara.svg",
     imageAlt: "Placeholder diagram: vocabulary text converted by a text-to-speech pipeline into an audio library",
     imageIsPlaceholder: true,
-    resultHeadline: "80% less manual content work",
+    resultHeadline: "Audio for thousands of Arabic words",
     summary:
       "The backend and content pipeline for a mobile app that helps visually impaired users learn Arabic, with audio generated automatically instead of produced by hand.",
     card: {
       problem: "Producing audio for thousands of Arabic words by hand was slow and held back new content.",
       solution: "An automated pipeline that generates the audio and turns photos of Arabic text into readable text.",
-      result: "80% less manual content work, and an audio library covering thousands of words.",
+      result: "The audio library now covers thousands of Arabic words.",
     },
     problem:
       "Visually impaired learners depend on audio. Every vocabulary word needed a matching audio file, and producing thousands of them by hand was slow and held back new lessons.",
     solution:
       "I built the app's backend and an automated content pipeline. Text-to-speech generates the audio for each word, and an AI reader converts photos of Arabic text into text the app can read aloud. Audio and images are stored and delivered to the app automatically.",
     results: [
-      "Cut manual content creation time by 80%.",
+      "Generated pronunciations automatically, removing the need to record each word by hand.",
       "Built an audio library covering thousands of vocabulary words.",
       "Learners can turn a photo of Arabic text into text the app can work with.",
     ],
@@ -240,9 +240,9 @@ export const projects: Project[] = [
       also: "A second path turns photos of Arabic text into text the app can read aloud. That reading runs through the OpenAI API.",
       sim: "This is a simulation with six sample words. The real library covers thousands of words. Sound plays only if your device has an Arabic voice.",
       hook: "How thousands of words got audio that nobody had to produce by hand",
-      big: "80%",
-      cap: "less manual content work",
-      resultLabels: ["80%", "Thousands", "Photo to text"],
+      big: "Audio",
+      cap: "for thousands of words",
+      resultLabels: ["Generated speech", "Thousands", "Photo to text"],
     },
   },
   {
@@ -256,21 +256,21 @@ export const projects: Project[] = [
     imageUrl: "/case-studies/ai-screening.svg",
     imageAlt: "Placeholder diagram: CVs and a job description matched by an AI service into a ranked shortlist",
     imageIsPlaceholder: true,
-    resultHeadline: "90% relevance accuracy",
+    resultHeadline: "CV scores with matching skills",
     summary:
       "A service that reads CVs, compares them with a job description, and returns a compatibility score with the skills it found.",
     card: {
       problem: "Recruiters spent hours reading CVs by hand, and the results depended on who was reading.",
       solution: "An AI service that reads each CV against the job description and scores the fit.",
-      result: "Candidate scoring with 90% relevance accuracy and much less manual screening.",
+      result: "Recruiters can review a score alongside the matching skills for each CV.",
     },
     problem:
       "Recruiters were screening every CV by hand. It took hours per role, the results depended on who was reading, and it got worse as the number of applicants grew.",
     solution:
       "I built a service that reads each CV, compares it against the specific job description, and returns a compatibility score with the skills it found. The AI is grounded in the actual job requirements, so it scores against what the role needs.",
     results: [
-      "Achieved 90% relevance accuracy in candidate scoring.",
-      "Significantly reduced manual screening time for HR teams.",
+      "Returned a fit score and the skills found in each CV.",
+      "Gave reviewers a consistent first pass across applications for the same role.",
       "Delivered as an API that recruitment platforms can plug into.",
     ],
     technical: {
@@ -283,7 +283,7 @@ export const projects: Project[] = [
         "Pydantic-validated responses for reliable integration with applicant tracking systems.",
       ],
       tradeOffs: [
-        "Slightly higher latency for higher accuracy, using context-rich prompts instead of keyword matching.",
+        "Retrieving job context adds a step to each request. It gives the model more evidence to work with, but the score still needs review.",
         "A stateless API, leaving state to the client for simpler scaling.",
       ],
       lessons: "With messy, heavily formatted CVs, the AI is only as good as the cleaned data you give it.",
@@ -326,9 +326,9 @@ export const projects: Project[] = [
       also: "It all runs as a FastAPI microservice that handles many requests at the same time.",
       sim: "This is a simulation with three sample CVs and a simple match count. The real service reads full CVs with an AI model grounded in the job description.",
       hook: "How hours of CV reading became a score",
-      big: "90%",
-      cap: "relevance accuracy",
-      resultLabels: ["90%", "Less by hand", "An API"],
+      big: "Fit score",
+      cap: "with matched skills",
+      resultLabels: ["Fit score", "Less by hand", "An API"],
     },
   },
   {
@@ -398,7 +398,7 @@ export const projects: Project[] = [
           tech: [],
         },
       ],
-      also: "Internal details are kept generic here on purpose.",
+      also: "A reviewer decides which leads are worth pursuing.",
       sim: "This is a simulation with five made-up companies. Details of the real pipeline are kept generic on purpose.",
       hook: "How about 50 lookups a day stopped being manual work",
       big: "~50",
@@ -419,7 +419,7 @@ export const projects: Project[] = [
     imageIsPlaceholder: true,
     resultHeadline: "Payments in, payouts out, automated",
     summary:
-      "The money side of an education platform: in-app purchases and subscriptions coming in, automated payouts going out, and analytics for the admin team.",
+      "My backend work at Studyo.io connects in-app purchases and subscriptions to automated Wise payouts and BigQuery reporting.",
     card: {
       problem: "Selling subscriptions and paying people out had to be reliable and could not be done by hand.",
       solution: "A purchase and subscription pipeline, automated payouts through the Wise API, and admin analytics.",
@@ -441,11 +441,11 @@ export const projects: Project[] = [
     },
     showcase: {
       tab: "Payments & payouts",
-      sub: "Money in and out",
+      sub: "Wise API · BigQuery",
       what: "Studyo.io, an education platform",
       meta: "2026 · backend developer, part-time",
       pitch:
-        "Money comes in from purchases and subscriptions and goes out as payouts to the people who earn on the platform. The backend handles both, so nobody moves money by hand.",
+        "I process purchases and subscriptions, automate payouts through Wise and send transaction records to BigQuery for admin reporting.",
       device: "panel",
       controlsTitle: "Buy something",
       controlsHint: "Pick a product to pay for it, then follow the money on the admin screen.",
@@ -476,7 +476,7 @@ export const projects: Project[] = [
           tech: ["BigQuery"],
         },
       ],
-      also: "Internal details are kept generic here on purpose.",
+      also: "The demo shows a purchase, its payout and the corresponding reporting update using fictional amounts.",
       sim: "This is a simulation. Prices and the 70% payout share are sample numbers, not Studyo's.",
       hook: "How money comes in and goes out with no manual transfers",
       big: "In & out",
@@ -553,3 +553,6 @@ export const storyCopy = {
   dock: { label: "Story", portfolio: "Portfolio", demo: "Try the demo", next: "Next story" },
   notFoundTitle: "Story not found",
 };
+
+/** Newest work first on the homepage. Story navigation retains chronological order. */
+export const featuredProjects = [...projects].reverse();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { projects, projectsCopy } from "@/data/projects";
+import { featuredProjects as projects, projectsCopy } from "@/data/projects";
 import { useIntent } from "@/lib/use-intent";
 import { demos } from "./registry";
 
@@ -78,11 +78,14 @@ export default function ProjectTabs() {
     if (intent.kind !== "demo") return;
     // A project that does not exist is not an error; the link just does nothing.
     if (!projects.some((project) => project.slug === intent.slug)) return;
+    if (initial) setOpened([intent.slug]);
     open(intent.slug);
     root.current?.closest("section")?.scrollIntoView();
     // Keyboard focus follows the link to the tab it opened (see useIntent).
     if (!initial) document.getElementById(tabId(intent.slug))?.focus({ preventScroll: true });
   });
+
+  useIntent("lab", () => open("subscription-payments-payouts"));
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const index = projects.findIndex((project) => project.slug === active);

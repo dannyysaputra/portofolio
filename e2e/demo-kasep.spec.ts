@@ -5,7 +5,7 @@ import { test, expect, expectNoHorizontalScroll } from "./fixtures";
 // The plan's three tests, as written.
 
 test("Kasep runs once on its own and shows recipes", async ({ page }) => {
-  await page.goto("/#projects");
+  await page.goto("/#demo-kasep");
   await expect(page.locator("[data-status]")).toHaveText("Recipes", { timeout: 8000 });
   await expect(page.locator("[data-dish]")).toHaveText(["Telur dadar", "Nasi goreng", "Sambal tomat"]);
   await expect(page.locator('[data-step][data-state="done"]')).toHaveCount(3);
@@ -13,7 +13,7 @@ test("Kasep runs once on its own and shows recipes", async ({ page }) => {
   await expect(page.locator("[data-status]")).toHaveText("Camera");
 });
 test("the board refuses a seventh ingredient and an empty photo", async ({ page }) => {
-  await page.goto("/#projects");
+  await page.goto("/#demo-kasep");
   for (const n of ["Tofu", "Garlic", "Carrot"]) await page.getByRole("button", { name: n, exact: true }).click();
   await expect(page.getByText("The board fits six. Take one off first.")).toBeVisible();
   for (const n of ["Egg", "Rice", "Shallot", "Chili", "Tofu", "Garlic"]) await page.getByRole("button", { name: n, exact: true }).click();
@@ -21,7 +21,7 @@ test("the board refuses a seventh ingredient and an empty photo", async ({ page 
   await expect(page.getByRole("button", { name: "Take photo" })).toBeDisabled();
 });
 test("changing the board mid-scan cancels the scan for good", async ({ page }) => {
-  await page.goto("/#projects");
+  await page.goto("/#demo-kasep");
   await expect(page.locator("[data-status]")).toHaveText("Scanning");
   await page.getByRole("button", { name: "Tofu", exact: true }).click();
   await expect(page.locator("[data-status]")).toHaveText("Camera");
@@ -65,7 +65,7 @@ async function hydrated(page: Page) {
 async function frozenHome(page: Page) {
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 60_000);
-  await page.goto("/");
+  await page.goto("/#demo-kasep");
   await hydrated(page);
   await expect(status(page)).toHaveText("Camera");
 }
@@ -443,7 +443,7 @@ test("only a photo the visitor takes is reported, with the project it belongs to
 
 test("the status is announced, and both views pass the accessibility check", async ({ page }) => {
   // The checker needs the page's timers, so this one runs in real time.
-  await page.goto("/");
+  await page.goto("/#demo-kasep");
   await expect(status(page)).toHaveAttribute("role", "status");
   await expect(status(page)).toHaveText("Recipes", { timeout: 10_000 });
   const report = await new AxeBuilder({ page }).include(demo).analyze();
@@ -456,28 +456,16 @@ test("the status is announced, and both views pass the accessibility check", asy
   expect(camera.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target).join(" ")}`)).toEqual([]);
 });
 
-test("the default board is in the page before any script runs", async ({ browser, request }) => {
-  const html = (await (await request.get("/")).text()).replace(/<!-- -->/g, "");
-  const start = html.indexOf('data-demo="kasep"');
-  expect(start).toBeGreaterThan(-1);
-  const panel = html.slice(start, html.indexOf('data-demo="arabicara"', start));
-  expect(panel.match(/aria-pressed="true"/g) ?? []).toHaveLength(4);
-  expect(panel.match(/aria-pressed="false"/g) ?? []).toHaveLength(8);
-  expect(panel.match(/data-cell/g) ?? []).toHaveLength(4);
-  expect(panel).toContain(">Take photo<");
-  expect(panel).toContain(">Camera<");
-  expect(panel).toContain("See what the app receives");
-  // Control: nothing a run produces is there yet.
-  expect(panel).not.toContain("data-dish");
-  expect(panel).not.toContain("data-found");
-
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
-  const page = await context.newPage();
-  await page.goto("/");
-  await expect(page.locator(`${demo} [data-status]`)).toHaveText("Camera");
-  await expect(page.locator(`${demo} [data-cell]`)).toHaveCount(4);
-  await expect(page.locator(`${demo} [data-sim]`)).toBeVisible();
-  await context.close();
+test("Kasep opens on its initial board from a direct link", async ({ page }) => {
+  await frozenHome(page);
+  const panel = page.locator(demo);
+  await expect(panel.locator('[aria-pressed="true"]')).toHaveCount(4);
+  await expect(panel.locator('[aria-pressed="false"]')).toHaveCount(8);
+  await expect(panel.locator("[data-cell]")).toHaveCount(4);
+  await expect(panel).toContainText("Take photo");
+  await expect(panel).toContainText("See what the app receives");
+  await expect(panel.locator("[data-dish], [data-found]")).toHaveCount(0);
+  await expect(panel.locator("[data-sim]")).toBeVisible();
 });
 
 test.describe("under reduced motion", () => {

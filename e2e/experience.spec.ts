@@ -18,7 +18,7 @@ test("a month link lands on that month", async ({ page }) => {
 });
 test("rows carry the result and the link to the project", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('[data-row="m101"]')).toContainText("50% lower system latency");
+  await expect(page.locator('[data-row="m101"]')).toContainText("event-driven services on Kafka");
   await expect(page.locator('[data-row="studyo"] a')).toHaveAttribute("href", "#demo-subscription-payments-payouts");
   await page.setViewportSize({ width: 390, height: 780 });
   await expectNoHorizontalScroll(page);
@@ -32,7 +32,7 @@ const nowLabel = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jakarta", mo
 test("the section opens on the current month and says so", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#experience h2")).toHaveText("Experience");
-  await expect(page.locator("#experience")).toContainText("Four companies since October 2024, all started while I was still at university.");
+  await expect(page.locator("#experience")).toContainText("I started with hospital software in 2024.");
   await expect(page.locator("#experience")).toContainText("Drag the slider to move through time.");
   await expect(page.locator("[data-month]")).toHaveText(nowLabel);
   await expect(page.locator("[data-month-sentence]")).toHaveText(
@@ -70,17 +70,17 @@ test("all five rows read in full in the server HTML, before any script runs", as
   const html = (await (await request.get("/")).text()).replace(/<!-- -->/g, "");
   for (const text of [
     "Solve Education!",
-    "Product engineering and workflow automation for an education technology organization.",
+    "I built a central project tracker and automated CV screening.",
     "Apr 2026 – now",
     "Backend Developer, part-time",
     "Try what I built there",
     "Nov 2025 – Dec 2025 · 2 months",
-    "50% lower system latency",
+    "event-driven services on Kafka",
     "Oct 2024 – Mar 2025 · 6 months",
-    "Near-100% data accuracy",
+    "lab-equipment integration",
     "Hospital information system (SIMRS) in Vue.js and Laravel, with lab-equipment integration.",
     "Aug 2022 – Sep 2026 · 4 yr 2 mo",
-    "My degree. It started before this timeline begins.",
+    "Graduated in September 2026.",
   ]) {
     expect(html, text).toContain(text.replace(/&/g, "&amp;"));
   }

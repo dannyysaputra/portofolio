@@ -13,6 +13,7 @@ type DemoFrameProps = {
   steps: StepView[];
   /** Anything shown under the steps, such as the raw data a run returned. */
   extra?: ReactNode;
+  experiment?: ReactNode;
   /** A short message under the controls; read out when it changes. */
   note?: string;
   /** A counter. Each increase replays the teaser's glint. */
@@ -24,7 +25,7 @@ type DemoFrameProps = {
  * the device, the steps behind it, the result and stack, the line that says
  * it is a simulation, and the way into the story.
  */
-export default function DemoFrame({ project, controls, device, steps, extra, note, ping }: DemoFrameProps) {
+export default function DemoFrame({ project, controls, device, steps, extra, experiment, note, ping }: DemoFrameProps) {
   const { showcase } = project;
   return (
     <div className="demo">
@@ -69,6 +70,7 @@ export default function DemoFrame({ project, controls, device, steps, extra, not
       <p className="sim type-small" data-sim>
         {showcase.sim}
       </p>
+      {experiment}
       <StoryTeaser project={project} ping={ping} />
     </div>
   );

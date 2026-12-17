@@ -6,7 +6,7 @@ import { storySections } from "@/lib/story";
 // The story page's side menu: who wrote it, the way back, the parts of this
 // story (`data-nav`, marked by SectionSpy as the reader moves), and every
 // story (`data-stories`, the open one marked as the current page). It carries
-// `data-cloud-dock` like the home page's menu, for the 3D backdrop.
+// `data-cloud-dock` as a safe resting place for the 3D backdrop.
 export default function StoryRail({ project }: { project: Project }) {
   return (
     <aside className="rail" data-cloud-dock>

@@ -1,18 +1,22 @@
-/** The words of the About section, the opener of the home page. */
+import { awards, profile } from "./profile";
+
 export const about = {
-  /** Followed by the full name. */
-  greeting: "Hi, I'm",
-  /** The page's one h1. The accent part is shown in brass. */
-  headline: "I build whole products.",
-  headlineAccent: "Try one.",
-  primaryCta: { label: "Try my projects", href: "#projects" },
-  secondaryCta: { label: "Get in touch", href: "#contact" },
+  status: "Open to full-time roles",
+  location: `Remote or ${profile.location}`,
+  social: { github: "GitHub", linkedin: "LinkedIn", email: "Email" },
+  headline: "Backend Engineer",
+  headlineAccent: "Payments & AI automation",
+  primaryCta: { label: "Try payout demo", href: "#demo-subscription-payments-payouts" },
+  secondaryCta: { label: "Download CV", href: "/Danny_Suggi_Saputra_CV.pdf" },
   portraitAlt: "Portrait of Danny Suggi Saputra",
-  /** Labels under the four numbers. The numbers themselves are computed from the data. */
-  glance: {
-    projects: "projects you can try",
-    companies: "companies worked with",
-    skills: "skills, each tied to real work",
-    hackfest: (fieldSize: number) => `of ${fieldSize}+ teams at Hackfest`,
-  },
 };
+
+const hackfest = awards.find((award) => award.fieldSize);
+export const proof = [
+  { icon: "money", title: "Wise API", label: "Automated payouts", href: about.primaryCta.href },
+  { icon: "automate", title: "~50 per day", label: "Lookups automated", href: "#demo-lead-discovery-automation" },
+  { icon: "events", title: "Kafka", label: "Event-driven services", href: "#experience" },
+  ...(hackfest ? [{
+    icon: "trophy" as const, title: hackfest.big, label: `Of ${hackfest.fieldSize}+ Hackfest teams`, href: "#awards",
+  }] : []),
+] as const;

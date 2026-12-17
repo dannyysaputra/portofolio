@@ -24,7 +24,7 @@ function pngSize(body: Buffer) {
 
 test("home title and description are the portfolio's, not the sales page's", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("Danny Suggi Saputra — Product Engineer");
+  await expect(page).toHaveTitle("Danny Suggi Saputra — Backend Engineer");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", profile.intro);
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", profile.intro);
 });
@@ -60,12 +60,12 @@ test("the sales wording and the old static social image are gone", async ({ requ
   expect((await request.get("/og-image.png")).status()).toBe(404);
 });
 
-test("the JSON-LD names the person as a Product Engineer", async ({ page }) => {
+test("the JSON-LD names the person as a Backend Engineer", async ({ page }) => {
   await page.goto("/");
   const raw = await page.locator('script[type="application/ld+json"]').first().textContent();
   const data = JSON.parse(raw ?? "{}");
   expect(data["@type"]).toBe("Person");
-  expect(data.jobTitle).toBe("Product Engineer");
+  expect(data.jobTitle).toBe("Backend Engineer");
   expect(data.name).toBe(profile.name);
 });
 

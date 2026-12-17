@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { test, expect, expectNoHorizontalScroll } from "./fixtures";
 
-const SLUGS = ["kasep", "arabicara", "ai-screening-service", "lead-discovery-automation", "subscription-payments-payouts"];
+const SLUGS = ["subscription-payments-payouts", "lead-discovery-automation", "ai-screening-service", "arabicara", "kasep"];
 const tabs = '#projects [role="tablist"] [role="tab"]';
 const selected = `${tabs}[aria-selected="true"]`;
 /** The one demo that is on screen. */
@@ -46,19 +46,19 @@ async function pick(page: Page, name: RegExp) {
   await expect(page.locator(`${open} [data-sim]`)).toBeVisible();
 }
 
-test("five projects in tabs, Kasep open, with one way into its story", async ({ page }) => {
+test("five projects in tabs, Payments & payouts open, with one way into its story", async ({ page }) => {
   await home(page);
   await expect(page.locator(tabs)).toHaveText([
-    /^Kasep\s*AI recipe app$/,
-    /^Arabicara\s*Audio for learners$/,
-    /^AI Screening\s*CV scoring$/,
+    /^Payments & payouts\s*Wise API · BigQuery$/,
     /^Lead discovery\s*Company research$/,
-    /^Payments & payouts\s*Money in and out$/,
+    /^AI Screening\s*CV scoring$/,
+    /^Arabicara\s*Audio for learners$/,
+    /^Kasep\s*AI recipe app$/,
   ]);
   await expect(page.locator(selected)).toHaveCount(1);
-  await expect(page.locator(selected)).toHaveText(/^Kasep/);
+  await expect(page.locator(selected)).toHaveText(/^Payments & payouts/);
   await expect(page.locator(`${open} [data-story-link]`)).toHaveCount(1);
-  await expect(page.locator(`${open} [data-story-link]`)).toHaveAttribute("href", "/projects/kasep");
+  await expect(page.locator(`${open} [data-story-link]`)).toHaveAttribute("href", "/projects/subscription-payments-payouts");
 });
 
 // Beyond the plan's test.
@@ -68,7 +68,7 @@ test("the section says what it is and what to try", async ({ page }) => {
   const section = page.locator("#projects");
   await expect(section.locator("h2")).toHaveText("Projects");
   await expect(section).toHaveAttribute("aria-labelledby", "projects-title");
-  await expect(section).toContainText("Five things I built. Each one runs here as a small sample, with the steps behind it shown as they happen.");
+  await expect(section).toContainText("Each demo runs on sample data.");
   await expect(section).toContainText("Pick a project, change the input, and run it.");
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(section.locator("h1")).toHaveCount(0);
@@ -78,7 +78,7 @@ test("the section says what it is and what to try", async ({ page }) => {
 
 test("the open demo shows the project, its steps, its facts and the simulation line", async ({ page }) => {
   await stopClock(page);
-  await home(page);
+  await home(page, "/#demo-kasep");
   const demo = page.locator(open);
   await expect(demo).toHaveAttribute("data-demo", "kasep");
   await expect(demo.locator("h3")).toHaveText("Kasep");
@@ -105,7 +105,7 @@ test("the open demo shows the project, its steps, its facts and the simulation l
 });
 
 test("the teaser names the story, what is inside and how long it takes", async ({ page }) => {
-  await home(page);
+  await home(page, "/#demo-kasep");
   const teaser = page.locator(`${open} [data-story-link]`);
   await expect(teaser).toHaveText(
     /^The story behind it\s*How I built and shipped Kasep on my own\s*Inside: the problem, how it works, the results, the decisions and what they cost, and what I learned\.\s*1-minute read\.\s*Read the story$/,
@@ -137,7 +137,7 @@ test("the teaser opens the story and reports it", async ({ page }) => {
 });
 
 test("picking a tab shows that project and keeps the ones already opened", async ({ page }) => {
-  await home(page);
+  await home(page, "/#demo-kasep");
   // One place per project from the start; only the open one holds a demo.
   await expect(page.locator("#projects [data-demo]")).toHaveCount(5);
   await expect(page.locator("#projects [data-story-link]")).toHaveCount(1);
@@ -215,28 +215,28 @@ test("the tabs are a real tab list: names, panels and one stop for the Tab key",
 
 test("the arrow keys move through the tabs and wrap around", async ({ page }) => {
   await home(page);
-  await tab(page, /^Kasep/).focus();
+  await tab(page, /^Payments & payouts/).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator(selected)).toHaveText(/^Arabicara/);
-  await expect(tab(page, /^Arabicara/)).toBeFocused();
-  await expect(page.locator(open)).toHaveAttribute("data-demo", "arabicara");
+  await expect(page.locator(selected)).toHaveText(/^Lead discovery/);
+  await expect(tab(page, /^Lead discovery/)).toBeFocused();
+  await expect(page.locator(open)).toHaveAttribute("data-demo", "lead-discovery-automation");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
-  await expect(page.locator(selected)).toHaveText(/^Payments & payouts/);
-  await expect(tab(page, /^Payments & payouts/)).toBeFocused();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.locator(selected)).toHaveText(/^Kasep/);
-  await page.keyboard.press("End");
-  await expect(page.locator(selected)).toHaveText(/^Payments & payouts/);
-  await page.keyboard.press("Home");
   await expect(page.locator(selected)).toHaveText(/^Kasep/);
   await expect(tab(page, /^Kasep/)).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(selected)).toHaveText(/^Payments & payouts/);
+  await page.keyboard.press("End");
+  await expect(page.locator(selected)).toHaveText(/^Kasep/);
+  await page.keyboard.press("Home");
+  await expect(page.locator(selected)).toHaveText(/^Payments & payouts/);
+  await expect(tab(page, /^Payments & payouts/)).toBeFocused();
   // Up and Down belong to the page: they scroll it and leave the tabs alone.
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
-  await expect(page.locator(selected)).toHaveText(/^Kasep/);
-  await expect(tab(page, /^Kasep/)).toBeFocused();
+  await expect(page.locator(selected)).toHaveText(/^Payments & payouts/);
+  await expect(tab(page, /^Payments & payouts/)).toBeFocused();
   // Only the selected tab is a stop for the Tab key.
   expect(await page.locator(tabs).evaluateAll((els) => els.map((el) => (el as HTMLElement).tabIndex))).toEqual([0, -1, -1, -1, -1]);
   await expect(page.locator(selected)).toHaveCount(1);
@@ -244,9 +244,9 @@ test("the arrow keys move through the tabs and wrap around", async ({ page }) =>
 
 test("a tab shows a brass focus ring from the keyboard", async ({ page }) => {
   await home(page);
-  await tab(page, /^Kasep/).focus();
+  await tab(page, /^Payments & payouts/).focus();
   await page.keyboard.press("ArrowRight");
-  const ring = await tab(page, /^Arabicara/).evaluate((el) => {
+  const ring = await tab(page, /^Lead discovery/).evaluate((el) => {
     const style = getComputedStyle(el);
     return { style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor };
   });
@@ -298,9 +298,9 @@ test("a link to a demo that does not exist changes nothing", async ({ page }) =>
   await expect(page.locator("#projects h2")).toBeInViewport();
 });
 
-test("opening the page on an unknown demo link shows Kasep at the top", async ({ page }) => {
+test("opening the page on an unknown demo link shows Payments & payouts at the top", async ({ page }) => {
   await home(page, "/#demo-nope");
-  await expect(page.locator(selected)).toHaveText(/^Kasep/);
+  await expect(page.locator(selected)).toHaveText(/^Payments & payouts/);
   await expect(page.locator("h1")).toBeInViewport();
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
@@ -326,7 +326,7 @@ test("a skill's proof and a job's link both open the project they name", async (
   await expect(page.locator("#projects h2")).toBeInViewport();
 });
 
-test("the tabs, the Kasep demo and a list of every story are in the page before any script runs", async ({ browser, request }) => {
+test("the tabs, the Payments & payouts demo and a list of every story are in the page before any script runs", async ({ browser, request }) => {
   const html = (await (await request.get("/")).text()).replace(/<!-- -->/g, "");
   const start = html.indexOf('id="projects"');
   expect(start).toBeGreaterThan(-1);
@@ -334,9 +334,9 @@ test("the tabs, the Kasep demo and a list of every story are in the page before 
   for (const name of ["Kasep", "Arabicara", "AI Screening", "Lead discovery", "Payments &amp; payouts"]) {
     expect(section).toContain(`>${name}<`);
   }
-  expect(section).toContain("This is a simulation with sample ingredients and recipes.");
-  expect(section).toContain("How I built and shipped Kasep on my own");
-  expect(section).toContain('href="/projects/kasep"');
+  expect(section).toContain("This is a simulation. Prices and the 70% payout share are sample numbers");
+  expect(section).toContain("How money comes in and goes out with no manual transfers");
+  expect(section).toContain('href="/projects/subscription-payments-payouts"');
   // Control: a demo that has not been opened is not rendered.
   expect(section).not.toContain("This is a simulation with six sample words.");
 
@@ -349,16 +349,16 @@ test("the tabs, the Kasep demo and a list of every story are in the page before 
   await page.goto("/");
   const links = page.locator("#projects [data-story-list] a");
   await expect(links).toHaveText([
-    "Kasep: Take a photo of what's in your kitchen. Kasep recognises the ingredients and suggests what to cook.",
-    "Arabicara: Learners who can't see the screen depend on audio. The pipeline I built makes the audio for every word automatically, so nobody records it by hand.",
-    "AI Screening Service: Recruiters used to read every CV by hand. This service reads each CV against the job and returns a fit score with the skills it found.",
+    "Subscriptions & automated payouts: I process purchases and subscriptions, automate payouts through Wise and send transaction records to BigQuery for admin reporting.",
     "Lead-discovery automation: Finding potential clients meant about 50 company lookups a day, done by hand. This pipeline does the research and writes every company up the same way.",
-    "Subscriptions & automated payouts: Money comes in from purchases and subscriptions and goes out as payouts to the people who earn on the platform. The backend handles both, so nobody moves money by hand.",
+    "AI Screening Service: Recruiters used to read every CV by hand. This service reads each CV against the job and returns a fit score with the skills it found.",
+    "Arabicara: Learners who can't see the screen depend on audio. The pipeline I built makes the audio for every word automatically, so nobody records it by hand.",
+    "Kasep: Take a photo of what's in your kitchen. Kasep recognises the ingredients and suggests what to cook.",
   ]);
   for (const link of await links.all()) await expect(link).toBeVisible();
   expect(await links.evaluateAll((els) => els.map((el) => el.getAttribute("href")))).toEqual(SLUGS.map((slug) => `/projects/${slug}`));
   await expect(page.locator(`${open} [data-sim]`)).toBeVisible();
-  await links.nth(3).click();
+  await links.nth(1).click();
   await expect(page).toHaveURL(/\/projects\/lead-discovery-automation$/);
   await context.close();
 });
@@ -397,7 +397,7 @@ test("the demo has three columns on a wide screen, two on a narrow desktop and o
 
 test("a phone demo sits in a phone frame and a panel demo in a wider one", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await home(page);
+  await home(page, "/#demo-kasep");
   const frame = () => page.locator(`${open} [data-device]`);
   await expect(frame()).toHaveAttribute("data-device", "phone");
   const phone = (await frame().boundingBox())!;
@@ -410,7 +410,7 @@ test("a phone demo sits in a phone frame and a panel demo in a wider one", async
 
 test("on a narrow screen the phone frame keeps a phone's width, in the middle", async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 900 });
-  await home(page);
+  await home(page, "/#demo-kasep");
   const frame = (await page.locator(`${open} [data-device]`).boundingBox())!;
   const area = (await page.locator(`${open} [data-play]`).boundingBox())!;
   expect(area.width).toBeGreaterThan(400);
@@ -502,11 +502,11 @@ test("the selected tab is the brass one", async ({ page }) => {
       const style = getComputedStyle(el);
       return { background: style.backgroundColor, color: style.color };
     });
-  expect(await look(/^Kasep/)).toEqual({ background: "rgb(217, 164, 65)", color: "rgb(27, 20, 5)" });
+  expect(await look(/^Payments & payouts/)).toEqual({ background: "rgb(217, 164, 65)", color: "rgb(27, 20, 5)" });
   expect((await look(/^Arabicara/)).background).toBe("rgba(0, 0, 0, 0)");
   await pick(page, /^Arabicara/);
   expect(await look(/^Arabicara/)).toEqual({ background: "rgb(217, 164, 65)", color: "rgb(27, 20, 5)" });
-  expect((await look(/^Kasep/)).background).toBe("rgba(0, 0, 0, 0)");
+  expect((await look(/^Payments & payouts/)).background).toBe("rgba(0, 0, 0, 0)");
 });
 
 test("the teaser does not move or glint on its own", async ({ page }) => {
@@ -569,7 +569,7 @@ test("a skill's proof opens the project it names", async ({ page }) => {
   await expect(page.getByRole("tab", { name: /^Payments/ })).toHaveAttribute("aria-selected", "true");
 });
 test("a demo keeps its state when the visitor comes back to its tab", async ({ page }) => {
-  await page.goto("/#projects");
+  await page.goto("/#demo-kasep");
   await expect(page.locator("[data-status]:visible")).toHaveText("Recipes", { timeout: 8000 });
   await page.getByRole("tab", { name: /^Arabicara/ }).click();
   await page.getByRole("tab", { name: /^Kasep/ }).click();
@@ -578,7 +578,7 @@ test("a demo keeps its state when the visitor comes back to its tab", async ({ p
 test("running a demo is reported", async ({ page }) => {
   await page.addInitScript(() => { (window as unknown as { dataLayer: unknown[] }).dataLayer = []; });
   await page.route("**/api/track", (route) => route.fulfill({ status: 204 }));
-  await page.goto("/#projects");
+  await page.goto("/#demo-kasep");
   await page.getByRole("button", { name: "Retake photo" }).click({ timeout: 8000 });
   await page.getByRole("button", { name: "Take photo" }).click();
   const events = await page.evaluate(() => (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer);
@@ -597,7 +597,7 @@ test("without JavaScript every project still links to its story", async ({ brows
 // the tab threw the demo away. Mark the screen the visitor saw and check that
 // the same element is there on the way back.
 test("coming back to a tab finds the same demo, not a new one", async ({ page }) => {
-  await home(page, "/#projects");
+  await home(page, "/#demo-kasep");
   const status = page.locator(`${open} [data-status]`);
   await expect(status).toHaveText("Recipes", { timeout: 8000 });
   await status.evaluate((el) => el.setAttribute("data-seen", "yes"));

@@ -50,7 +50,7 @@ export default function OpengraphImage() {
             {profile.tagline}
           </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 92, lineHeight: 1.05 }}>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 76, lineHeight: 1.05 }}>
           <span>{about.headline}</span>
           <span style={{ color: color.accent }}>{about.headlineAccent}</span>
         </div>

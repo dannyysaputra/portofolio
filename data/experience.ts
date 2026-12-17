@@ -7,5 +7,5 @@ export const experienceCopy = {
   /** Link from a job to the demo of what was built there. */
   demoLink: "Try what I built there",
   /** Under the degree, which starts before the first job. */
-  studyNote: "My degree. It started before this timeline begins.",
+  studyNote: "Graduated in September 2026.",
 };

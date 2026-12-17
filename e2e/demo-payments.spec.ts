@@ -57,7 +57,7 @@ async function pick(page: Page, name: RegExp) {
   }).toPass();
 }
 
-/** Opens the Payments tab and waits until its demo (loaded on demand) is on screen. */
+/** Opens the Payments tab and waits until its demo is on screen. */
 async function openPayments(page: Page) {
   await pick(page, /^Payments & payouts/);
   await expect(products(page)).toHaveCount(3);
@@ -561,3 +561,40 @@ for (const width of [390, 768, 1180, 1440]) {
     expect(await clear(page).evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
   });
 }
+
+test("the home page serves the payments example before hydration", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto("/");
+  await expect(products(page)).toHaveCount(3);
+  await expect(ledger(page)).toHaveCount(0);
+  await expect(page.locator(`${demo} [data-sim]`)).toBeVisible();
+  await expect(page.locator(`${demo} [data-story-link]`)).toHaveAttribute("href", `/projects/${SLUG}`);
+  await page.close();
+});
+
+test("a webhook replay cannot send a second payout and uncertain retries are blocked", async ({ page }) => {
+  await home(page, "/#demo-lead-discovery-automation");
+  await expect(page.getByRole("tab", { selected: true })).toContainText("Lead discovery");
+  await page.getByRole("link", { name: /Try the payout exercise/ }).click();
+  const lab = page.locator(".payout-lab");
+  await expect(lab.locator("summary")).toBeInViewport();
+  const button = (name: string) => lab.getByRole("button", { name, exact: true });
+  await button("Lose response").click();
+  await expect(button("Retry")).toBeDisabled();
+  await button("Replay webhook").click();
+  await expect(lab.locator("dd")).toHaveText(["2", "1", "?"]);
+  await button("Check provider").click();
+  await expect(lab.locator("dd")).toHaveText(["2", "1", "1"]);
+  await expect(button("Retry")).toBeDisabled();
+  await button("Reset").click();
+  await button("Lose request").click();
+  await expect(button("Retry")).toBeDisabled();
+  await button("Check provider").click();
+  await button("Retry").click();
+  await button("Replay webhook").click();
+  await expect(lab.locator("dd")).toHaveText(["2", "2", "1"]);
+  await expect(button("Retry")).toBeDisabled();
+  await button("Buy the same item again").click();
+  await expect(lab).toContainText("Order 043 · Event 818");
+  await expect(lab.locator("dd")).toHaveText(["3", "3", "2"]);
+});

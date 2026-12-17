@@ -40,7 +40,7 @@ test("the side menu names the person, leads back, and lists the parts and every 
   const rail = page.locator("[data-cloud-dock]");
   await expect(rail).toHaveCount(1);
   await expect(rail).toContainText("Danny Suggi Saputra");
-  await expect(rail).toContainText("Product engineer, Bandung");
+  await expect(rail).toContainText("Bandung, Indonesia");
   await expect(rail.getByRole("link", { name: "Back to the portfolio" })).toHaveAttribute("href", "/#projects");
   await expect(rail).toContainText("In this story");
   await expect(rail).toContainText("All stories");
@@ -164,7 +164,7 @@ test("results put each label over its result, and only Kasep has the screenshot"
   await expect(page.locator("#s-results")).toContainText("This one is live");
 
   await page.goto("/projects/arabicara");
-  await expect(page.locator("[data-result-label]")).toHaveText(["80%", "Thousands", "Photo to text"]);
+  await expect(page.locator("[data-result-label]")).toHaveText(["Generated speech", "Thousands", "Photo to text"]);
   await expect(page.locator("[data-shot]")).toHaveCount(0);
 });
 
@@ -373,4 +373,19 @@ test("an unknown story shows the site's own not-found page with a way back", asy
   await expect(page.locator("h1")).toHaveText("Page not found");
   await expect(page).toHaveTitle(/^Page not found \| /);
   await context.close();
+});
+
+test("the payment study links directly into the independent exercise", async ({ page }) => {
+  await page.goto("/projects/subscription-payments-payouts");
+  await expect(page.getByRole("link", { name: /Download SQLite/ })).toHaveAttribute("href", "/payout-example.sql");
+  await page.getByRole("link", { name: /Simulate a timeout/ }).click();
+  await expect(page.getByRole("button", { name: "Lose response" })).toBeInViewport();
+});
+
+test("the screening study exposes every synthetic label behind its comparison", async ({ page }) => {
+  await page.goto("/projects/ai-screening-service");
+  await expect(page.getByRole("table")).toContainText("3/4 · 3/4");
+  const examples = page.locator(".sample-review");
+  await examples.locator("summary").click();
+  await expect(examples.locator("li")).toHaveCount(30);
 });

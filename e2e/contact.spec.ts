@@ -15,7 +15,7 @@ test("contact shows the availability line, the three links, the address and a wo
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   const section = contact(page);
-  await expect(section).toContainText("Available for freelance and contract projects");
+  await expect(section).toContainText("I’m looking for a full-time backend role, remote from Indonesia or based in Bandung. I’d consider Jakarta for the right role. I’m also open to part-time work and projects");
 
   const whatsapp = section.getByRole("link", { name: "WhatsApp" });
   expect(await whatsapp.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/6289531519787/);
@@ -35,7 +35,7 @@ test("the section has its heading and names itself by it", async ({ page }) => {
   await expect(contact(page).getByRole("heading", { level: 2 })).toHaveText("Contact");
   await expect(contact(page)).toHaveAttribute("aria-labelledby", "contact-title");
   await expect(page.locator("#contact-title")).toHaveText("Contact");
-  await expect(contact(page).locator("p").first()).toHaveText("Available for freelance and contract projects.");
+  await expect(contact(page).locator("p").first()).toHaveText("I’m looking for a full-time backend role, remote from Indonesia or based in Bandung. I’d consider Jakarta for the right role. I’m also open to part-time work and projects.");
 });
 
 test("the three links come in order, WhatsApp filled in brass, and open in a new tab", async ({ page }) => {
@@ -158,7 +158,7 @@ test("the links, the address and the button are in the page before any script ru
   const start = html.indexOf('id="contact"');
   expect(start).toBeGreaterThan(-1);
   const section = html.slice(start, html.indexOf("</section>", start));
-  expect(section).toContain("Available for freelance and contract projects.");
+  expect(section).toContain("I’m looking for a full-time backend role, remote from Indonesia or based in Bandung. I’d consider Jakarta for the right role. I’m also open to part-time work and projects.");
   expect(section).toContain("https://wa.me/6289531519787");
   expect(section).toContain("https://linkedin.com/in/dannyysaputra");
   expect(section).toContain("https://github.com/dannyysaputra");

@@ -82,7 +82,7 @@ test("next story goes round all five", async ({ page }) => {
   expect(seen).toHaveLength(5);
 });
 test("try the demo returns to that demo, and Back restores the place", async ({ page }) => {
-  await page.goto("/#projects");
+  await page.goto("/#demo-kasep");
   await homeReady(page);
   await page.locator("[data-demo]:visible [data-story-link]").click();
   await page.waitForURL("**/projects/kasep");
